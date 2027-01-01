@@ -49,9 +49,9 @@
             width: 100%;
             height: 100%;
             z-index: 100;
-            background: rgba(18, 15, 13, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(18, 15, 13, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -63,16 +63,16 @@
             display: none !important;
         }
         .modal {
-            background: rgba(28, 24, 21, 0.85);
+            background: rgba(28, 24, 21, 0.88);
             border: 1px solid rgba(255, 140, 0, 0.25);
             border-radius: 28px;
-            padding: 28px 24px;
+            padding: 26px 22px;
             width: 100%;
             max-width: 390px;
             text-align: center;
             box-shadow: 0 16px 40px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.1);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            max-height: 90dvh;
+            overflow-y: auto;
         }
         .badge {
             display: inline-block;
@@ -90,7 +90,7 @@
         h1 {
             font-size: 28px;
             font-weight: 900;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             background: linear-gradient(135deg, #fff 30%, #ff8c00 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -99,12 +99,12 @@
         .desc {
             font-size: 13px;
             color: #b0a59a;
-            line-height: 1.5;
-            margin-bottom: 24px;
+            line-height: 1.45;
+            margin-bottom: 20px;
         }
         .btn {
             width: 100%;
-            padding: 16px;
+            padding: 15px;
             border-radius: 18px;
             font-size: 15px;
             font-weight: 800;
@@ -112,7 +112,7 @@
             border: none;
             cursor: pointer;
             transition: transform 0.1s, opacity 0.15s;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             text-transform: uppercase;
             display: flex;
             align-items: center;
@@ -129,25 +129,25 @@
             text-shadow: 0 1px 2px rgba(0,0,0,0.3);
         }
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             color: #eee;
         }
         .row-2 {
             display: flex;
-            gap: 12px;
-            margin-bottom: 12px;
+            gap: 10px;
+            margin-bottom: 10px;
         }
         .row-2 .btn {
             margin-bottom: 0;
             flex: 1;
             font-size: 13px;
-            padding: 14px;
+            padding: 13px;
         }
         .subtext {
             font-size: 11px;
             color: #7d7265;
-            margin-top: 12px;
+            margin-top: 10px;
         }
         /* HUD */
         #hud {
@@ -170,10 +170,10 @@
             pointer-events: auto;
         }
         .hud-card {
-            background: rgba(24, 20, 18, 0.7);
+            background: rgba(24, 20, 18, 0.72);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 140, 0, 0.15);
+            border: 1px solid rgba(255, 140, 0, 0.2);
             border-radius: 14px;
             padding: 8px 12px;
             font-size: 11px;
@@ -181,38 +181,34 @@
             color: #fff;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
         }
-        .hud-card div {
-            margin-bottom: 2px;
-        }
-        .hud-card div:last-child {
-            margin-bottom: 0;
-        }
+        .hud-card div { margin-bottom: 2px; }
+        .hud-card div:last-child { margin-bottom: 0; }
         .val { color: #ff9922; }
-        .hud-controls {
-            display: flex;
-            gap: 8px;
-        }
+        .hud-controls { display: flex; gap: 8px; }
         .circle-btn {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
-            background: rgba(24, 20, 18, 0.7);
+            background: rgba(24, 20, 18, 0.75);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 140, 0, 0.3);
             color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 14px;
+            font-size: 15px;
             pointer-events: auto;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            border-color: rgba(255, 140, 0, 0.25);
+            touch-action: manipulation;
         }
-        .circle-btn:active {
-            background: rgba(255, 140, 0, 0.3);
+        .circle-btn:active { background: rgba(255, 140, 0, 0.35); }
+        #btn-menu-fs {
+            position: absolute;
+            top: calc(14px + env(safe-area-inset-top));
+            right: 16px;
+            z-index: 150;
         }
-        /* Mobile Touch Controls */
         .hud-bottom {
             display: flex;
             justify-content: space-between;
@@ -221,11 +217,11 @@
             pointer-events: none;
         }
         #joystick-zone {
-            width: 110px;
-            height: 110px;
+            width: 112px;
+            height: 112px;
             position: relative;
             background: rgba(24, 20, 18, 0.45);
-            border: 2px solid rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.22);
             border-radius: 50%;
             pointer-events: auto;
             backdrop-filter: blur(4px);
@@ -238,17 +234,17 @@
             background: radial-gradient(circle, #ffffff 0%, #d4d4d4 100%);
             border-radius: 50%;
             position: absolute;
-            top: 33px;
-            left: 33px;
+            top: 32px;
+            left: 32px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.4);
             pointer-events: none;
         }
         #btn-action {
-            width: 90px;
-            height: 90px;
+            width: 92px;
+            height: 92px;
             border-radius: 50%;
             background: linear-gradient(135deg, #ff8c00, #d34200);
-            border: 2px solid rgba(255, 255, 255, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.32);
             color: #fff;
             font-weight: 900;
             font-size: 12px;
@@ -257,7 +253,7 @@
             align-items: center;
             justify-content: center;
             pointer-events: auto;
-            box-shadow: 0 6px 16px rgba(220, 60, 0, 0.4);
+            box-shadow: 0 6px 16px rgba(220, 60, 0, 0.45);
             touch-action: none;
         }
         #btn-action:active {
@@ -268,22 +264,37 @@
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 6px;
-            height: 6px;
-            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            width: 8px;
+            height: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.85);
             border-radius: 50%;
             transform: translate(-50%, -50%);
             pointer-events: none;
             z-index: 40;
-            box-shadow: 0 0 2px rgba(0,0,0,0.5);
+            box-shadow: 0 0 4px rgba(0,0,0,0.7);
         }
-        /* Notification Toast */
+        #prompt-box {
+            position: absolute;
+            top: calc(50% + 22px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(18, 15, 13, 0.82);
+            border: 1px solid rgba(255, 153, 34, 0.45);
+            color: #ffdd99;
+            padding: 6px 14px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            z-index: 45;
+            pointer-events: none;
+            white-space: nowrap;
+        }
         #toast {
             position: absolute;
-            top: calc(65px + env(safe-area-inset-top));
+            top: calc(68px + env(safe-area-inset-top));
             left: 50%;
             transform: translateX(-50%) translateY(-20px);
-            background: rgba(220, 40, 20, 0.9);
+            background: rgba(220, 40, 20, 0.92);
             border: 1px solid rgba(255, 60, 40, 0.4);
             color: #fff;
             padding: 10px 16px;
@@ -298,23 +309,43 @@
             text-align: center;
             max-width: 90%;
         }
-        #toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        #toast.success { background: rgba(20, 150, 40, 0.92); border-color: rgba(50, 200, 70, 0.4); }
+        .shop-item, .ach-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
         }
-        #toast.success {
-            background: rgba(20, 150, 40, 0.92);
-            border-color: rgba(50, 200, 70, 0.4);
+        .shop-item h3, .ach-item h3 { font-size: 13px; margin-bottom: 2px; }
+        .shop-item p, .ach-item p { font-size: 11px; color: #b0a59a; }
+        .shop-btn {
+            background: linear-gradient(135deg, #ff9922, #e05500);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
         }
+        .shop-btn:disabled { opacity: 0.45; }
     </style>
 </head>
 <body>
 
     <div id="game-container"></div>
-    <div id="crosshair"></div>
+    <div id="crosshair" class="hidden"></div>
+    <div id="prompt-box" class="hidden"></div>
+    <button class="circle-btn" id="btn-menu-fs" title="Полный экран">⛶</button>
 
     <!-- TOAST -->
-    <div id="toast">Ошибка</div>
+    <div id="toast">Готово</div>
 
     <!-- HUD -->
     <div id="hud" class="hidden">
@@ -323,7 +354,7 @@
                 <div>ГЛАВА <span id="val-chapter" class="val">1</span> <span id="val-progress">0/5</span></div>
                 <div>МОНЕТЫ <span id="val-cash" class="val">0 ₽</span></div>
                 <div>ВРЕМЯ <span id="val-timer" class="val">03:00</span></div>
-                <div style="font-size: 9px; color: #aaa;">ДЕРЖИТЕ: <span id="val-held" style="color: #ffaa44;">ПУСТО</span></div>
+                <div style="font-size: 10px; color: #ccc;">В РУКАХ: <span id="val-held" style="color: #ffaa44;">ПУСТО</span></div>
             </div>
             <div class="hud-controls">
                 <button class="circle-btn" id="btn-sound-toggle">🎵</button>
@@ -344,16 +375,14 @@
         <div class="modal">
             <div class="badge">Режиссёрская версия • 3D</div>
             <h1>KITCHEN RUSH 3D</h1>
-            <p class="desc">Уютное бистро с физикой: дровяная печь, суши-станция, бар напитков, зал на 4 столика и живая вечерняя улица.</p>
-            
+            <p class="desc">Уютное бистро с физикой: дровяная печь, суши-станция, бар напитков и зал на 4 столика.</p>
             <button class="btn btn-primary" id="btn-campaign">НАЧАТЬ КАМПАНИЮ</button>
             <button class="btn btn-secondary" id="btn-endless">БЕСКОНЕЧНАЯ СМЕНА</button>
-            
             <div class="row-2">
                 <button class="btn btn-secondary" id="btn-shop-open">МАГАЗИН (0 ₽)</button>
                 <button class="btn btn-secondary" id="btn-achievements-open">🏆 0/10</button>
             </div>
-            <div class="subtext">Телефон: джойстик (край = бег) + свайп обзора + «ДЕЙСТВИЕ»</div>
+            <div class="subtext">Телефон: джойстик + свайп обзора + «ДЕЙСТВИЕ»</div>
         </div>
     </div>
 
@@ -361,14 +390,12 @@
     <div class="overlay hidden" id="chapter-overlay">
         <div class="modal">
             <div class="badge" id="ch-badge">Глава 1 / 5</div>
-            <h2 id="ch-title" style="font-size: 20px; margin-bottom: 8px;">Первый вечер</h2>
-            <p class="desc" id="ch-desc">Освойтесь на кухне: тесто из холодильника -> раскатка -> дровяная печь -> подача.</p>
-            
-            <div class="row-2" style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 12px; margin-bottom: 16px;">
-                <div>Гостей: <strong id="ch-guests" style="color: #ff9922;">5</strong></div>
-                <div>Время: <strong style="color: #ff9922;">03:00</strong></div>
+            <h2 id="ch-title" style="font-size: 21px; margin-bottom: 8px;">Первый вечер</h2>
+            <p class="desc" id="ch-desc">Холодильник → Стол раскатки → Печь → Подача гостю.</p>
+            <div class="row-2" style="background: rgba(0,0,0,0.25); padding: 12px; border-radius: 12px; margin-bottom: 16px;">
+                <div style="flex:1;">Гостей: <strong id="ch-guests" style="color: #ff9922;">5</strong></div>
+                <div style="flex:1;">Время: <strong id="ch-time" style="color: #ff9922;">03:00</strong></div>
             </div>
-            
             <button class="btn btn-primary" id="btn-start-shift">ВЫЙТИ НА СМЕНУ</button>
             <button class="btn btn-secondary" id="btn-chapter-back">НАЗАД</button>
         </div>
@@ -377,7 +404,7 @@
     <!-- PAUSE MODAL -->
     <div class="overlay hidden" id="pause-overlay">
         <div class="modal">
-            <h2>Пауза</h2>
+            <h2 style="margin-bottom: 8px;">Пауза</h2>
             <p class="desc">Смена приостановлена</p>
             <button class="btn btn-primary" id="btn-resume">ПРОДОЛЖИТЬ</button>
             <button class="btn btn-secondary" id="btn-restart">НАЧАТЬ ЗАНОВО</button>
@@ -388,9 +415,9 @@
     <!-- GAME OVER / RESULTS -->
     <div class="overlay hidden" id="result-overlay">
         <div class="modal">
-            <div class="badge" id="res-badge" style="background: rgba(0,200,80,0.15); color: #22cc66;">Смена завершена</div>
-            <h2 id="res-title" style="font-size: 22px; margin-bottom: 12px;">Успех!</h2>
-            <p class="desc" id="res-text">Все гости обслужены. Вы заработали 250 ₽.</p>
+            <div class="badge" id="res-badge">Смена завершена</div>
+            <h2 id="res-title" style="font-size: 22px; margin-bottom: 10px;">Успех!</h2>
+            <p class="desc" id="res-text">Вы обслужили всех гостей.</p>
             <button class="btn btn-primary" id="btn-res-next">ДАЛЕЕ</button>
             <button class="btn btn-secondary" id="btn-res-menu">В МЕНЮ</button>
         </div>
@@ -398,441 +425,90 @@
 
     <!-- SHOP MODAL -->
     <div class="overlay hidden" id="shop-overlay">
-        <div class="modal" style="max-height: 85vh; overflow-y: auto;">
+        <div class="modal">
             <h2 style="font-size: 20px; margin-bottom: 8px;">Магазин улучшений</h2>
-            <div style="font-size: 14px; color: #ff9922; font-weight: 700; margin-bottom: 16px;">Баланс: <span id="shop-cash">0</span> ₽</div>
-            
+            <div style="font-size: 14px; color: #ff9922; font-weight: 700; margin-bottom: 14px;">Баланс: <span id="shop-cash">0</span> ₽</div>
             <div id="shop-items" style="text-align: left;"></div>
-            
-            <button class="btn btn-secondary" id="btn-shop-close" style="margin-top: 14px;">ЗАКРЫТЬ</button>
+            <button class="btn btn-secondary" id="btn-shop-close" style="margin-top: 10px;">ЗАКРЫТЬ</button>
         </div>
     </div>
 
     <!-- ACHIEVEMENTS MODAL -->
     <div class="overlay hidden" id="ach-overlay">
-        <div class="modal" style="max-height: 85vh; overflow-y: auto;">
+        <div class="modal">
             <h2 style="font-size: 20px; margin-bottom: 12px;">Достижения (🏆 <span id="ach-count">0</span>/10)</h2>
-            <div id="ach-list" style="text-align: left; max-height: 40vh; overflow-y: auto; margin-bottom: 16px;"></div>
+            <div id="ach-list" style="text-align: left; max-height: 45dvh; overflow-y: auto; margin-bottom: 14px;"></div>
             <button class="btn btn-secondary" id="btn-ach-close">ЗАКРЫТЬ</button>
         </div>
     </div>
 
-    <!-- THREE.JS IMPORT -->
     <script type="module">
         import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
-        // Инициализация игры
-        const container = document.getElementById('game-container');
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x13110f);
-        scene.fog = new THREE.FogExp2(0x13110f, 0.04);
+        // ---------- ДАННЫЕ КАМПАНИИ, МАГАЗИНА И ДОСТИЖЕНИЙ ----------
+        const CHAPTERS = [
+            { title: 'Первый вечер', desc: 'Холодильник → Стол раскатки → Печь → Столик гостя.', guests: 5, time: 180 },
+            { title: 'Суши-мастер', desc: 'Добавляются суши из суши-бокса. Успевай между печью и залом.', guests: 7, time: 195 },
+            { title: 'Час пик', desc: 'Гости заказывают пиццу, суши и прохладительные напитки.', guests: 9, time: 210 },
+            { title: 'Вечерняя терраса', desc: 'Темп растёт! Используй улучшения скорости и печи.', guests: 11, time: 220 },
+            { title: 'Шеф-повар года', desc: 'Финальный экзамен: 14 гостей до закрытия бистро.', guests: 14, time: 240 }
+        ];
 
-        const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 50);
-        camera.position.set(0, 1.65, -3);
+        const SHOP_LIST = [
+            { id: 'speed', name: 'Кроссовки шефа', desc: 'Скорость ходьбы по кухне и залу', basePrice: 120, max: 4 },
+            { id: 'oven', name: 'Турбо-печь', desc: 'Пицца печётся быстрее', basePrice: 150, max: 4 },
+            { id: 'sushi', name: 'Острый нож', desc: 'Мгновенная нарезка суши', basePrice: 130, max: 4 },
+            { id: 'tips', name: 'Улыбка официанта', desc: '+25% к чаевым за заказ', basePrice: 180, max: 4 }
+        ];
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        container.appendChild(renderer.domElement);
+        const ACHIEVEMENTS = [
+            { id: 'first_order', name: 'Первый заказ', desc: 'Подайте первое блюдо гостю' },
+            { id: 'five_orders', name: 'Набирая обороты', desc: 'Обслужите 5 гостей за всё время' },
+            { id: 'pizza_pro', name: 'Пиццайоло', desc: 'Испеките пиццу в печи' },
+            { id: 'sushi_pro', name: 'Суши-сенсей', desc: 'Приготовьте роллы' },
+            { id: 'drink_pro', name: 'Бармен', desc: 'Налейте напиток' },
+            { id: 'rich_100', name: 'Первые 100 ₽', desc: 'Накопите 100 ₽' },
+            { id: 'rich_500', name: 'Бизнесмен', desc: 'Накопите 500 ₽' },
+            { id: 'first_upgrade', name: 'Прокачка', desc: 'Купите любое улучшение' },
+            { id: 'ch1_done', name: 'Первый вечер пройден', desc: 'Завершите Главу 1' },
+            { id: 'ch5_done', name: 'Легенда бистро', desc: 'Пройдите все 5 глав' }
+        ];
 
-        // Аудио контекст
-        let audioCtx = null;
-        let soundOn = true;
-        let bgOsc = null;
+        const ITEM_LABELS = {
+            '': 'ПУСТО',
+            dough: 'Тесто',
+            raw_pizza: 'Сырая пицца',
+            pizza: 'Горячая пицца',
+            burnt: 'Угольки (в мусор)',
+            raw_sushi: 'Рис и рыба',
+            sushi: 'Роллы',
+            drink: 'Напиток'
+        };
 
-        function initAudio() {
-            if (audioCtx) return;
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContext) return;
-            audioCtx = new AudioContext();
-            
-            // Фоновый эмбиент
-            try {
-                const bufferSize = audioCtx.sampleRate * 2;
-                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) {
-                    data[i] = (Math.random() * 2 - 1) * 0.005;
-                }
-                const noise = audioCtx.createBufferSource();
-                noise.buffer = buffer;
-                noise.loop = true;
-                const filter = audioCtx.createBiquadFilter();
-                filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(400, audioCtx.currentTime);
-                const gain = audioCtx.createGain();
-                gain.gain.setValueAtTime(soundOn ? 0.08 : 0, audioCtx.currentTime);
-                noise.connect(filter);
-                filter.connect(gain);
-                gain.connect(audioCtx.destination);
-                noise.start();
-                bgOsc = gain;
-            } catch (e) {
-                console.warn(e);
-            }
-        }
-
-        function playSound(freq, type = 'sine', duration = 0.1, volume = 0.1) {
-            if (!soundOn || !audioCtx) return;
-            try {
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                g.gain.setValueAtTime(volume, audioCtx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(g);
-                g.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
-        }
-
-        // Состояние игрока и прогресс
-        let state = {
+        // ---------- СОСТОЯНИЕ ИГРЫ ----------
+        const state = {
             cash: parseInt(localStorage.getItem('kr3d_cash')) || 0,
             chapter: parseInt(localStorage.getItem('kr3d_chapter')) || 1,
             completedChapters: parseInt(localStorage.getItem('kr3d_comp')) || 0,
-            upgrades: JSON.parse(localStorage.getItem('kr3d_upgrades')) || { tray: 1, speed: 1, oven: 1, sushi: 1 },
-            achievements: JSON.parse(localStorage.getItem('kr3d_ach')) || {},
-            mode: 'campaign', // 'campaign' or 'endless'
+            totalServed: parseInt(localStorage.getItem('kr3d_served')) || 0,
+            upgrades: JSON.parse(localStorage.getItem('kr3d_upgrades') || '{"speed":1,"oven":1,"sushi":1,"tips":1}'),
+            achievements: JSON.parse(localStorage.getItem('kr3d_ach') || '{}'),
+            mode: 'campaign',
             shiftActive: false,
+            paused: false,
             timeRemaining: 180,
             progress: 0,
             targetProgress: 5,
-            heldItem: null,
-            heldType: '', // 'dough', 'raw_pizza', 'pizza', 'burnt', 'raw_sushi', 'sushi', 'dirty_plate', 'drink_cola', 'drink_citrus', 'drink_berry', 'drink_matcha'
-            heldMesh: null,
-            speedMultiplier: 1.0,
+            heldType: '',
             yaw: 0,
-            pitch: 0,
-            pos: new THREE.Vector3(0, 1.65, -2.5),
-            vel: new THREE.Vector3()
+            pitch: -0.05,
+            pos: new THREE.Vector3(0, 1.62, -2.5),
+            ovenState: 'empty', // empty, baking, ready, burnt
+            ovenTimer: 0,
+            activeTarget: null
         };
 
-        const speedUpgrades = [1.0, 1.2, 1.35, 1.5];
-        state.speedMultiplier = speedUpgrades[state.upgrades.speed - 1] || 1.0;
-
-        // Показ уведомлений
-        function showToast(text, isSuccess = false) {
-            const t = document.getElementById('toast');
-            t.textContent = text;
-            t.className = isSuccess ? 'show success' : 'show';
-            setTimeout(() => t.classList.remove('show'), 2500);
-        }
-
-        // Материалы (Процедурные текстуры)
-        function createColorTex(c1, c2, size=128) {
-            const canvas = document.createElement('canvas');
-            canvas.width = size; canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = c1; ctx.fillRect(0,0,size,size);
-            ctx.fillStyle = c2;
-            for (let i=0; i<30; i++) {
-                ctx.fillRect(Math.random()*size, Math.random()*size, Math.random()*12+4, Math.random()*12+4);
-            }
-            return new THREE.CanvasTexture(canvas);
-        }
-
-        const matFloor = new THREE.MeshStandardMaterial({ color: 0x241d18, roughness: 0.6 });
-        const matWall = new THREE.MeshStandardMaterial({ color: 0x3d3228, roughness: 0.8 });
-        const matCounter = new THREE.MeshStandardMaterial({ color: 0x4a3224, roughness: 0.5 });
-        const matStainless = new THREE.MeshStandardMaterial({ color: 0x88888a, roughness: 0.2, metalness: 0.8 });
-        const matBrick = new THREE.MeshStandardMaterial({ color: 0x8a3c22, roughness: 0.7 });
-        const matWood = new THREE.MeshStandardMaterial({ color: 0x5a3820, roughness: 0.6 });
-        const matFabric = new THREE.MeshStandardMaterial({ color: 0x6e261a, roughness: 0.8 });
-
-        // Мир: Стены и Освещение
-        const ambient = new THREE.AmbientLight(0xffffff, 0.4);
-        scene.add(ambient);
-
-        const warmLight = new THREE.PointLight(0xffaa44, 2.5, 12);
-        warmLight.position.set(0, 3, -1);
-        warmLight.castShadow = true;
-        scene.add(warmLight);
-
-        // Пол
-        const floorGeo = new THREE.PlaneGeometry(24, 24);
-        const floor = new THREE.Mesh(floorGeo, matFloor);
-        floor.rotation.x = -Math.PI / 2;
-        floor.receiveShadow = true;
-        scene.add(floor);
-
-        // Потолок
-        const ceilGeo = new THREE.PlaneGeometry(24, 24);
-        const ceil = new THREE.Mesh(ceilGeo, matWall);
-        ceil.rotation.x = Math.PI / 2;
-        ceil.position.y = 3.5;
-        scene.add(ceil);
-
-        // Стены ресторана (Кухня + Зал)
-        const wallBack = new THREE.Mesh(new THREE.BoxGeometry(16, 4, 0.5), matWall);
-        wallBack.position.set(0, 2, -6);
-        wallBack.receiveShadow = true;
-        scene.add(wallBack);
-
-        const wallFront = new THREE.Mesh(new THREE.BoxGeometry(16, 4, 0.5), matWall);
-        wallFront.position.set(0, 2, 6);
-        scene.add(wallFront);
-
-        const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4, 12), matWall);
-        wallLeft.position.set(-6, 2, 0);
-        wallLeft.receiveShadow = true;
-        scene.add(wallLeft);
-
-        const wallRight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4, 12), matWall);
-        wallRight.position.set(6, 2, 0);
-        wallRight.receiveShadow = true;
-        scene.add(wallRight);
-
-        // Перегородка между кухней и залом с широкой аркой
-        const partitionL = new THREE.Mesh(new THREE.BoxGeometry(2, 4, 0.3), matWall);
-        partitionL.position.set(-4.5, 2, -1);
-        scene.add(partitionL);
-
-        const partitionR = new THREE.Mesh(new THREE.BoxGeometry(2, 4, 0.3), matWall);
-        partitionR.position.set(4.5, 2, -1);
-        scene.add(partitionR);
-
-        // Интерактивные Станции (Хитбоксы)
-        const stations = [];
-        function addStation(name, x, y, z, w, h, d, color=0x5c3a21, visualFn=null) {
-            const box = new THREE.BoxGeometry(w, h, d);
-            const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.6 });
-            const mesh = new THREE.Mesh(box, mat);
-            mesh.position.set(x, y + h/2, z);
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
-            scene.add(mesh);
-            if (visualFn) visualFn(mesh);
-
-            stations.push({
-                name,
-                pos: new THREE.Vector3(x, y + h/2, z),
-                radius: Math.max(w, d) * 0.85,
-                mesh
-            });
-        }
-
-        // 1. Холодильник (Тесто)
-        addStation('fridge', -2.8, 0, -4.8, 1.1, 2.0, 0.9, 0xc0c8d0, (m) => {
-            const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 0.04), matStainless);
-            handle.position.set(0.45, 0.4, 0.47);
-            m.add(handle);
-        });
-
-        // 2. Раскатка теста (Стол)
-        addStation('prep', -1.3, 0, -4.8, 1.4, 0.9, 0.8, 0x5a3e2e, (m) => {
-            const top = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.06, 0.82), new THREE.MeshStandardMaterial({ color: 0xdfd5c6, roughness: 0.4 }));
-            top.position.y = 0.46;
-            m.add(top);
-        });
-
-        // 3. Дровяная печь
-        addStation('oven', 0.8, 0, -5.0, 1.6, 1.8, 1.2, 0x8a351a, (m) => {
-            const opening = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.45, 0.1), new THREE.MeshStandardMaterial({ color: 0x20100a }));
-            opening.position.set(0, 0.2, 0.56);
-            m.add(opening);
-            // Свет из печи
-            const fireLight = new THREE.PointLight(0xff5500, 2.5, 4);
-            fireLight.position.set(0, 0.2, 0.4);
-            m.add(fireLight);
-        });
-
-        // 4. Суши-станция
-        addStation('sushi', 2.8, 0, -4.8, 1.3, 0.9, 0.8, 0x422d20, (m) => {
-            const board = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.35), new THREE.MeshStandardMaterial({ color: 0xd2b48c }));
-            board.position.set(-0.2, 0.48, 0.1);
-            m.add(board);
-        });
-
-        // 5. Бар напитков (4 крана)
-        addStation('drink', 3.4, 0, -2.5, 1.1, 0.9, 0.7, 0x333333, (m) => {
-            const tower = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.35, 0.25), matStainless);
-            tower.position.set(0, 0.6, 0);
-            m.add(tower);
-            const colors = [0x990000, 0xffbb00, 0xcc0055, 0x00aa44];
-            for (let i = 0; i < 4; i++) {
-                const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.08), matStainless);
-                tap.position.set(-0.3 + i*0.2, 0.8, 0.1);
-                m.add(tap);
-            }
-        });
-
-        // 6. Раковина (Мытьё посуды)
-        addStation('sink', -3.4, 0, -2.5, 1.1, 0.9, 0.7, 0x77777a);
-
-        // 7. Мусорка
-        addStation('trash', -3.4, 0, -3.7, 0.6, 0.8, 0.6, 0x222222);
-
-        // Зал: Столы гостей
-        const tables = [];
-        const tablePositions = [
-            { id: 1, pos: new THREE.Vector3(-2.8, 0, 2.5) },
-            { id: 2, pos: new THREE.Vector3(2.8, 0, 2.5) },
-            { id: 3, pos: new THREE.Vector3(-2.8, 0, -0.5) },
-            { id: 4, pos: new THREE.Vector3(2.8, 0, -0.5) }
-        ];
-
-        tablePositions.forEach((tp) => {
-            // Стол
-            const tMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.75, 16), matWood);
-            tMesh.position.copy(tp.pos).y = 0.375;
-            tMesh.castShadow = true;
-            tMesh.receiveShadow = true;
-            scene.add(tMesh);
-
-            // Лампа на столе
-            const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2), matStainless);
-            lamp.position.set(tp.pos.x, 0.85, tp.pos.z);
-            scene.add(lamp);
-
-            tables.push({
-                id: tp.id,
-                pos: tp.pos,
-                mesh: tMesh,
-                guest: null,
-                order: null, // 'pizza', 'sushi', 'cola', 'citrus', 'berry', 'matcha'
-                state: 'empty', // 'empty', 'waiting_order', 'waiting_food', 'eating', 'dirty', 'collected'
-                timer: 0,
-                maxTimer: 60,
-                plateMesh: null
-            });
-        });
-
-        // Гости (Простые NPC из сфер и цилиндров)
-        const guests = [];
-        function spawnGuest(table) {
-            const group = new THREE.Group();
-            
-            // Тело
-            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.8), new THREE.MeshStandardMaterial({
-                color: [0x552277, 0x116644, 0x225588, 0x883322][Math.floor(Math.random()*4)]
-            }));
-            body.position.y = 0.4;
-            group.add(body);
-
-            // Голова
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshStandardMaterial({ color: 0xffcc99 }));
-            head.position.y = 0.95;
-            group.add(head);
-
-            // Стул
-            const chair = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 0.4), matWood);
-            chair.position.set(0, 0.225, 0.45);
-            group.add(chair);
-
-            group.position.copy(table.pos).add(new THREE.Vector3(0, 0, -0.7));
-            scene.add(group);
-
-            const possibleOrders = ['pizza', 'sushi', 'cola', 'citrus', 'berry', 'matcha'];
-            const chosenOrder = possibleOrders[Math.floor(Math.random() * possibleOrders.length)];
-
-            table.guest = group;
-            table.order = chosenOrder;
-            table.state = 'waiting_order';
-            table.timer = 55 + Math.random() * 15;
-            table.maxTimer = table.timer;
-
-            // Иконка заказа (Спрайт)
-            createOrderBubble(table);
-        }
-
-        function createOrderBubble(table) {
-            const canvas = document.createElement('canvas');
-            canvas.width = 128; canvas.height = 64;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = 'rgba(255,255,255,0.92)';
-            ctx.beginPath(); ctx.roundRect(4, 4, 120, 56, 14); ctx.fill();
-            ctx.fillStyle = '#111'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('ЗАКАЗ: ?', 64, 34);
-
-            const tex = new THREE.CanvasTexture(canvas);
-            const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
-            const spr = new THREE.Sprite(mat);
-            spr.position.copy(table.pos).add(new THREE.Vector3(0, 1.4, 0));
-            spr.scale.set(0.8, 0.4, 1);
-            scene.add(spr);
-            table.bubble = spr;
-        }
-
-        function updateBubble(table) {
-            if (!table.bubble) return;
-            const canvas = document.createElement('canvas');
-            canvas.width = 128; canvas.height = 64;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = table.state === 'waiting_order' ? 'rgba(255,160,0,0.95)' : 'rgba(255,255,255,0.95)';
-            ctx.beginPath(); ctx.roundRect(4, 4, 120, 56, 14); ctx.fill();
-            ctx.fillStyle = '#000'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-
-            let text = '';
-            if (table.state === 'waiting_order') text = 'ПРИНЯТЬ (?)';
-            else if (table.state === 'waiting_food') {
-                const names = { pizza:'ПИЦЦА 🍕', sushi:'СУШИ 🍣', cola:'КОЛА 🥤', citrus:'ЛИМОН 🥤', berry:'ЯГОДЫ 🥤', matcha:'МАТЧА 🥤' };
-                text = names[table.order] || table.order;
-            } else if (table.state === 'eating') text = 'КУШАЕТ...';
-            else if (table.state === 'dirty') text = 'УБРАТЬ (₽)';
-
-            ctx.fillText(text, 64, 30);
-            ctx.fillStyle = '#666'; ctx.font = '9px sans-serif';
-            ctx.fillText(`Таймер: ${Math.ceil(table.timer)}с`, 64, 48);
-
-            table.bubble.material.map = new THREE.CanvasTexture(canvas);
-        }
-
-        // Удерживаемый предмет в руке игрока
-        function updateHeldMesh() {
-            if (state.heldMesh) {
-                scene.remove(state.heldMesh);
-                state.heldMesh = null;
-            }
-            if (!state.heldItem) {
-                document.getElementById('val-held').textContent = 'ПУСТО';
-                return;
-            }
-
-            document.getElementById('val-held').textContent = state.heldItem.toUpperCase();
-
-            // Создаем мини-модельку предмета
-            const group = new THREE.Group();
-            if (state.heldType === 'dough') {
-                const m = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04), new THREE.MeshStandardMaterial({ color: 0xdfd2b5 }));
-                group.add(m);
-            } else if (state.heldType === 'raw_pizza' || state.heldType === 'pizza' || state.heldType === 'burnt') {
-                const c = state.heldType === 'burnt' ? 0x221105 : (state.heldType === 'pizza' ? 0xd2691e : 0xdfd2b5);
-                const m = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.02), new THREE.MeshStandardMaterial({ color: c }));
-                group.add(m);
-            } else if (state.heldType === 'raw_sushi' || state.heldType === 'sushi') {
-                const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.08), new THREE.MeshStandardMaterial({ color: 0xcc3322 }));
-                group.add(m);
-            } else if (state.heldType.startsWith('drink_')) {
-                const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14), new THREE.MeshStandardMaterial({ color: 0xcc2222 }));
-                group.add(m);
-            } else if (state.heldType === 'dirty_plate') {
-                const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.015), new THREE.MeshStandardMaterial({ color: 0xbbbbbb }));
-                group.add(m);
-            }
-
-            state.heldMesh = group;
-            scene.add(group);
-        }
-
-        // Обновление физики и перемещения игрока
-        let moveDirection = new THREE.Vector2(0, 0);
-
-        // Виртуальный джойстик
-        const jZone = document.getElementById('joystick-zone');
-        const jKnob = document.getElementById('joystick-knob');
-        let jTouchId = null;
-        let jActive = false;
-
-        jZone.addEventListener('touchstart', (e) => {
-            if (jActive) return;
-            const t = e.changedTouches[0];
-            jTouchId = t.identifier;
-            jActive = true;
-            handleJoystickMove(t);
-        }, { passive: true
+        function saveState() {
+            localStorage.setItem('kr3d_cash', state.cash);
+            localStorage.setItem('kr3d_chapter', state.chapter);
+            localStorage.setItem('kr3d_comp', state.completedCha
