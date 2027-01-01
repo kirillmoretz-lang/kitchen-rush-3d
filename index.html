@@ -620,4 +620,2153 @@
         }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
         #toast.success { background: rgba(22, 152, 48, 0.95); border-color: rgba(70, 220, 100, 0.45); }
-        #toast.gold { background: linear-gradient(135deg, rgba(230, 140,
+        #toast.gold { background: linear-gradient(135deg, rgba(230, 140, 0, 0.96), rgba(190, 90, 0, 0.96)); border-color: rgba(255, 220, 100, 0.6); }
+        #debug-err {
+            position: fixed;
+            top: calc(12px + env(safe-area-inset-top));
+            left: 12px;
+            right: 12px;
+            z-index: 20000;
+            background: rgba(160, 20, 15, 0.96);
+            border: 1px solid rgba(255, 110, 90, 0.65);
+            border-radius: 14px;
+            padding: 10px 38px 10px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.35;
+            word-break: break-word;
+            pointer-events: auto;
+        }
+        #debug-err-close {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.18);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .list-item {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 13px;
+            padding: 10px 11px;
+            margin-bottom: 7px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 9px;
+            text-align: left;
+        }
+        .list-item h3 { font-size: 12px; margin-bottom: 2px; color: #fff; }
+        .list-item p { font-size: 10px; color: #b5a99c; line-height: 1.3; }
+        .item-btn {
+            background: linear-gradient(135deg, #ff9922, #e05500);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 7px 11px;
+            font-size: 10.5px;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .item-btn.alt { background: linear-gradient(135deg, #22c55e, #15803d); }
+        .item-btn.ghost { background: rgba(255,255,255,0.12); }
+        .item-btn:disabled { opacity: 0.42; cursor: default; }
+        .slider-row {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 13px;
+            padding: 10px 12px;
+            margin-bottom: 9px;
+            text-align: left;
+        }
+        .slider-row label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .slider-row input[type="range"] {
+            width: 100%;
+            accent-color: #ff9922;
+            height: 22px;
+        }
+        .res-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 14px;
+            padding: 11px;
+            margin-bottom: 14px;
+            font-size: 11.5px;
+        }
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            max-height: 52dvh;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        .recipe-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 8px;
+            text-align: left;
+            font-size: 10px;
+        }
+        .recipe-card.locked { opacity: 0.48; }
+        .recipe-card .rc-top { display: flex; justify-content: space-between; font-size: 16px; margin-bottom: 3px; }
+        .recipe-card .rc-name { font-weight: 800; color: #fff; font-size: 10.5px; margin-bottom: 2px; }
+        .recipe-card .rc-sub { color: #b5a99c; font-size: 9px; }
+    </style>
+</head>
+<body>
+    <div id="game-container"></div>
+    <div id="loading-pill"><div class="spinner"></div>Загрузка ULTRA 3D...</div>
+    <div id="sleep-fade"></div>
+    <div id="crosshair" class="hidden"></div>
+    <div id="prompt-box" class="hidden"><span id="prompt-text"></span></div>
+
+    <div id="menu-top-controls">
+        <button class="circle-btn" id="btn-menu-sound" type="button" title="Звук">🎵</button>
+        <button class="circle-btn" id="btn-menu-fs" type="button" title="Полный экран">⛶</button>
+    </div>
+
+    <div id="toast">Готово</div>
+
+    <div id="debug-err" class="hidden">
+        <span id="debug-err-text"></span>
+        <button id="debug-err-close" type="button" aria-label="Закрыть">×</button>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+        <div class="hud-top-wrap">
+            <div class="hud-top">
+                <div class="hud-card" id="hud-card">
+                    <div><span id="val-day" class="val">ДЕНЬ 1</span> • <span id="val-clock" class="val">08:00</span> <span id="val-open-tag" style="color:#4ade80;">●</span></div>
+                    <div><span id="val-cash" class="val">0 ₽</span> • <span id="val-rep" class="val">★ 1.0</span></div>
+                    <div id="val-buffs" style="color:#fde047;font-size:9px;">Обслужено: 0</div>
+                </div>
+                <div class="hud-controls" id="hud-controls">
+                    <button class="circle-btn" id="btn-hud-shop" type="button" title="Магазин">🛒</button>
+                    <button class="circle-btn" id="btn-sound-toggle" type="button" title="Звук">🎵</button>
+                    <button class="circle-btn" id="btn-pause" type="button" title="Пауза">⏸</button>
+                    <button class="circle-btn" id="btn-fs" type="button" title="Полный экран">⛶</button>
+                </div>
+            </div>
+            <div id="objective-banner" class="hidden"></div>
+            <div id="placement-banner" class="hidden">
+                <span id="placement-text">Выберите слот на кухне</span>
+                <button class="item-btn ghost" id="btn-cancel-place" type="button">ОТМЕНА</button>
+            </div>
+            <div id="accepted-label" class="hidden">ПРИНЯТЫЕ ЗАКАЗЫ</div>
+            <div id="order-tickets"></div>
+        </div>
+
+        <div class="hud-bottom">
+            <div id="joystick-zone">
+                <div id="joystick-knob"></div>
+            </div>
+            <div class="right-controls">
+                <div id="tray-slots"></div>
+                <button id="btn-action" type="button">ДЕЙСТВИЕ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DISH PICKER STRIP -->
+    <div id="dish-picker" class="hidden">
+        <div class="dp-header">
+            <span id="dp-title">Выберите блюдо</span>
+            <button class="dp-close" id="dp-close" type="button">✕</button>
+        </div>
+        <div class="dp-list" id="dp-list"></div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div class="overlay" id="menu-overlay">
+        <div class="modal">
+            <div class="badge">РЕЖИССЁРСКАЯ ВЕРСИЯ • ULTRA 3D</div>
+            <h1>KITCHEN RUSH 3D</h1>
+            <p class="desc">Бесконечная смена (День/Ночь 6 мин), современная квадратная стальная печь с прозрачной дверцей, 4 диспенсера напитков, 34 блюда и 6 станций, столярные стулья, живая улица, 10 событий и уютный дом через дорогу.</p>
+            <button class="btn btn-primary" id="btn-play" type="button">НАЧАТЬ СМЕНУ (ДЕНЬ 1)</button>
+            <button class="btn btn-secondary" id="btn-shop-open" type="button">МАГАЗИН И ОБОРУДОВАНИЕ</button>
+            <div class="row-2">
+                <button class="btn btn-secondary" id="btn-recipes-open" type="button">МЕНЮ БЛЮД (34)</button>
+                <button class="btn btn-secondary" id="btn-ctrl-open" type="button">УПРАВЛЕНИЕ</button>
+            </div>
+            <button class="btn btn-secondary" id="btn-achievements-open" type="button">🏆 ДОСТИЖЕНИЯ (0/12)</button>
+            <div class="quality-row" id="menu-quality-row">
+                <button class="q-chip active" data-q="ultra" type="button">УЛЬТРА</button>
+                <button class="q-chip" data-q="high" type="button">ВЫСОКОЕ</button>
+                <button class="q-chip" data-q="medium" type="button">СРЕДНЕЕ</button>
+            </div>
+            <div class="subtext">Телефон: джойстик (край = бег) + свайп обзора + «ДЕЙСТВИЕ»<br>ПК: WASD, Shift, E/Space, 1–3, мышь</div>
+        </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div class="overlay hidden" id="pause-overlay">
+        <div class="modal">
+            <h2>Пауза</h2>
+            <p class="desc">Смена на паузе</p>
+            <button class="btn btn-primary" id="btn-resume" type="button">ПРОДОЛЖИТЬ</button>
+            <button class="btn btn-secondary" id="btn-pause-shop" type="button">МАГАЗИН И ОБОРУДОВАНИЕ</button>
+            <button class="btn btn-secondary" id="btn-pause-ctrl" type="button">УПРАВЛЕНИЕ И РАЗМЕРЫ</button>
+            <button class="btn btn-emerald" id="btn-skip-night" type="button">ПРОМОТАТЬ ДО НОЧИ (22:00)</button>
+            <button class="btn btn-secondary" id="btn-pause-quality" type="button">ГРАФИКА: УЛЬТРА</button>
+            <button class="btn btn-secondary" id="btn-quit" type="button">В ГЛАВНОЕ МЕНЮ</button>
+        </div>
+    </div>
+
+    <!-- SHOP MODAL -->
+    <div class="overlay hidden" id="shop-overlay">
+        <div class="modal">
+            <h2>Магазин</h2>
+            <div style="font-size:13.5px;color:#ff9922;font-weight:800;margin-bottom:10px;">Баланс: <span id="shop-cash">0</span> ₽</div>
+            <div class="tabs-row" id="shop-tabs">
+                <button class="tab-btn active" data-tab="equip" type="button">ОБОРУДОВАНИЕ</button>
+                <button class="tab-btn" data-tab="upgrades" type="button">УЛУЧШЕНИЯ</button>
+            </div>
+            <div id="shop-items" style="max-height:50dvh;overflow-y:auto;margin-bottom:10px;"></div>
+            <button class="btn btn-secondary" id="btn-shop-close" type="button">ЗАКРЫТЬ</button>
+        </div>
+    </div>
+
+    <!-- RECIPE BOOK MODAL -->
+    <div class="overlay hidden" id="recipes-overlay">
+        <div class="modal">
+            <h2>Меню блюд (<span id="recipes-unlocked-count">11</span>/34)</h2>
+            <p class="desc" style="margin-bottom:8px;">Гости заказывают только блюда из установленного оборудования.</p>
+            <div class="recipe-grid" id="recipe-grid"></div>
+            <button class="btn btn-secondary" id="btn-recipes-close" type="button">ЗАКРЫТЬ</button>
+        </div>
+    </div>
+
+    <!-- CONTROLS CUSTOMIZATION MODAL -->
+    <div class="overlay hidden" id="ctrl-overlay">
+        <div class="modal">
+            <h2>Управление и размеры</h2>
+            <p class="desc">Настройки сохраняются автоматически и применяются сразу.</p>
+            <div class="slider-row">
+                <label><span>Размер джойстика</span><span id="lbl-joy-size">112px</span></label>
+                <input id="sl-joy-size" type="range" min="70" max="160" value="112">
+            </div>
+            <div class="slider-row">
+                <label><span>Размер кнопки ДЕЙСТВИЕ</span><span id="lbl-act-size">92px</span></label>
+                <input id="sl-act-size" type="range" min="68" max="130" value="92">
+            </div>
+            <div class="slider-row">
+                <label><span>Масштаб HUD и слотов</span><span id="lbl-hud-size">1.00×</span></label>
+                <input id="sl-hud-size" type="range" min="75" max="135" value="100">
+            </div>
+            <div class="slider-row">
+                <label><span>Чувствительность обзора</span><span id="lbl-sens">1.0×</span></label>
+                <input id="sl-sens" type="range" min="40" max="200" value="100">
+            </div>
+            <button class="btn btn-secondary" id="btn-ctrl-reset" type="button">СБРОСИТЬ ПО УМОЛЧАНИЮ</button>
+            <button class="btn btn-primary" id="btn-ctrl-close" type="button">ГОТОВО</button>
+        </div>
+    </div>
+
+    <!-- ACHIEVEMENTS MODAL -->
+    <div class="overlay hidden" id="ach-overlay">
+        <div class="modal">
+            <h2>Достижения (🏆 <span id="ach-count">0</span>/12)</h2>
+            <div id="ach-list" style="max-height:50dvh;overflow-y:auto;margin-bottom:10px;"></div>
+            <button class="btn btn-secondary" id="btn-ach-close" type="button">ЗАКРЫТЬ</button>
+        </div>
+    </div>
+
+    <!-- CHOICE MODAL -->
+    <div class="overlay hidden" id="choice-overlay">
+        <div class="modal">
+            <div class="badge" id="choice-badge">Событие</div>
+            <h2 id="choice-title">Заголовок</h2>
+            <p class="desc" id="choice-desc">Описание</p>
+            <div id="choice-buttons"></div>
+        </div>
+    </div>
+
+    <!-- DAILY REPORT MODAL -->
+    <div class="overlay hidden" id="report-overlay">
+        <div class="modal">
+            <div class="badge" id="rep-badge">День 1 завершён</div>
+            <h2 id="rep-title">Спокойной ночи!</h2>
+            <div class="res-stats">
+                <div>Выручка: <strong id="rep-earned" class="val">0 ₽</strong></div>
+                <div>Чаевые: <strong id="rep-tips" class="val">0 ₽</strong></div>
+                <div>Обслужено: <strong id="rep-served" class="val">0</strong></div>
+                <div>События: <strong id="rep-events" class="val">0</strong></div>
+                <div>Вор: <strong id="rep-robber" class="val">—</strong></div>
+                <div>Репутация: <strong id="rep-stars" class="val">★ 1.0</strong></div>
+            </div>
+            <button class="btn btn-primary" id="btn-wake-up" type="button">ПРОСНУТЬСЯ — ДЕНЬ 2</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT 1: CLASSIC SYNC DATA, STATE, AUDIO, UI & BRIDGE -->
+    <script>
+        (function () {
+            'use strict';
+
+            var DISHES = {
+                pizza_marg: { name: 'Пицца Маргарита', icon: '🍕', price: 85, station: 'oven', starter: true, hint: 'Холод. → Стол → Печь' },
+                pizza_pepp: { name: 'Пепперони', icon: '🍕', price: 100, station: 'oven', starter: true, hint: 'Холод. → Стол → Печь' },
+                pizza_4cheese: { name: 'Четыре сыра', icon: '🧀', price: 110, station: 'oven', starter: true, hint: 'Холод. → Стол → Печь' },
+                sushi_classic: { name: 'Ролл Классический', icon: '🍣', price: 80, station: 'sushi', starter: true, hint: 'Суши-станция' },
+                sushi_phila: { name: 'Филадельфия', icon: '🍣', price: 105, station: 'sushi', starter: true, hint: 'Суши-станция' },
+                sushi_cali: { name: 'Калифорния', icon: '🍣', price: 95, station: 'sushi', starter: true, hint: 'Суши-станция' },
+                sushi_nigiri: { name: 'Нигири с лососем', icon: '🍣', price: 90, station: 'sushi', starter: true, hint: 'Суши-станция' },
+                drink_cola: { name: 'Кола', icon: '🥤', price: 40, station: 'drink_cola', starter: true, hint: 'Бар, кран 1' },
+                drink_citrus: { name: 'Цитрус', icon: '🍋', price: 45, station: 'drink_citrus', starter: true, hint: 'Бар, кран 2' },
+                drink_berry: { name: 'Ягода', icon: '🫐', price: 45, station: 'drink_berry', starter: true, hint: 'Бар, кран 3' },
+                drink_matcha: { name: 'Матча', icon: '🍵', price: 50, station: 'drink_matcha', starter: true, hint: 'Бар, кран 4' },
+                // Buyable 1: Fryer
+                fries: { name: 'Картофель фри', icon: '🍟', price: 55, station: 'fryer', hint: 'Фритюрница' },
+                nuggets: { name: 'Наггетсы', icon: '🍗', price: 75, station: 'fryer', hint: 'Фритюрница' },
+                onion_rings: { name: 'Луковые кольца', icon: '🧅', price: 65, station: 'fryer', hint: 'Фритюрница' },
+                mozza_sticks: { name: 'Сырные палочки', icon: '🧀', price: 80, station: 'fryer', hint: 'Фритюрница' },
+                // Buyable 2: Grill
+                steak: { name: 'Стейк', icon: '🥩', price: 170, station: 'grill', hint: 'Гриль' },
+                burger: { name: 'Бургер классик', icon: '🍔', price: 110, station: 'grill', hint: 'Гриль' },
+                cheeseburger: { name: 'Чизбургер', icon: '🍔', price: 120, station: 'grill', hint: 'Гриль' },
+                grill_veg: { name: 'Гриль-овощи', icon: '🥦', price: 85, station: 'grill', hint: 'Гриль' },
+                // Buyable 3: Wok
+                wok_chicken: { name: 'Лапша с курицей', icon: '🥡', price: 110, station: 'wok', hint: 'Вок-станция' },
+                wok_shrimp: { name: 'Вок с креветками', icon: '🍤', price: 140, station: 'wok', hint: 'Вок-станция' },
+                fried_rice: { name: 'Жареный рис', icon: '🍚', price: 95, station: 'wok', hint: 'Вок-станция' },
+                wok_veg: { name: 'Овощной вок', icon: '🥬', price: 90, station: 'wok', hint: 'Вок-станция' },
+                // Buyable 4: Pastry
+                croissant: { name: 'Круассан', icon: '🥐', price: 75, station: 'pastry', hint: 'Кондитерская' },
+                cheesecake: { name: 'Чизкейк', icon: '🍰', price: 115, station: 'pastry', hint: 'Кондитерская' },
+                tiramisu: { name: 'Тирамису', icon: '🧁', price: 125, station: 'pastry', hint: 'Кондитерская' },
+                muffin: { name: 'Маффин', icon: '🧁', price: 65, station: 'pastry', hint: 'Кондитерская' },
+                // Buyable 5: Coffee
+                espresso: { name: 'Эспрессо', icon: '☕', price: 50, station: 'coffee', hint: 'Эспрессо-машина' },
+                cappuccino: { name: 'Капучино', icon: '☕', price: 75, station: 'coffee', hint: 'Эспрессо-машина' },
+                latte: { name: 'Латте', icon: '🧋', price: 85, station: 'coffee', hint: 'Эспрессо-машина' },
+                ice_raf: { name: 'Айс-раф', icon: '🧊', price: 95, station: 'coffee', hint: 'Эспрессо-машина' },
+                // Buyable 6: Salad
+                caesar: { name: 'Цезарь', icon: '🥗', price: 95, station: 'salad', hint: 'Салат-бар' },
+                greek_salad: { name: 'Греческий салат', icon: '🥒', price: 85, station: 'salad', hint: 'Салат-бар' },
+                poke_salmon: { name: 'Поке с лососем', icon: '🐟', price: 130, station: 'salad', hint: 'Салат-бар' }
+            };
+
+            var EXTRA_LABELS = {
+                '': 'Пусто',
+                dough: 'Тесто',
+                raw_pizza_marg: 'Сырая Маргарита',
+                raw_pizza_pepp: 'Сырая Пепперони',
+                raw_pizza_4cheese: 'Сырая 4 сыра',
+                burnt: 'Угольки',
+                dirty_plate: 'Грязная тарелка'
+            };
+            var EXTRA_ICONS = {
+                '': '·',
+                dough: '🥟',
+                raw_pizza_marg: '🫓',
+                raw_pizza_pepp: '🫓',
+                raw_pizza_4cheese: '🫓',
+                burnt: '🔥',
+                dirty_plate: '🍽️'
+            };
+
+            var EQUIPMENT_LIST = [
+                { id: 'fryer', name: 'Фритюрница', price: 180, desc: 'Картофель фри, Наггетсы, Луковые кольца, Сырные палочки', dishes: ['fries', 'nuggets', 'onion_rings', 'mozza_sticks'] },
+                { id: 'grill', name: 'Гриль', price: 240, desc: 'Стейк, Бургер классик, Чизбургер, Гриль-овощи', dishes: ['steak', 'burger', 'cheeseburger', 'grill_veg'] },
+                { id: 'wok', name: 'Вок-станция', price: 220, desc: 'Лапша с курицей, Вок с креветками, Жареный рис, Овощной вок', dishes: ['wok_chicken', 'wok_shrimp', 'fried_rice', 'wok_veg'] },
+                { id: 'pastry', name: 'Кондитерская печь', price: 200, desc: 'Круассан, Чизкейк, Тирамису, Маффин', dishes: ['croissant', 'cheesecake', 'tiramisu', 'muffin'] },
+                { id: 'coffee', name: 'Эспрессо-машина', price: 190, desc: 'Эспрессо, Капучино, Латте, Айс-раф', dishes: ['espresso', 'cappuccino', 'latte', 'ice_raf'] },
+                { id: 'salad', name: 'Салат-бар', price: 160, desc: 'Цезарь, Греческий салат, Поке с лососем', dishes: ['caesar', 'greek_salad', 'poke_salmon'] }
+            ];
+
+            var UPGRADES_LIST = [
+                { id: 'speed', name: 'Скорость ходьбы', desc: 'Быстрее перемещение по залу и улице', basePrice: 120, max: 4 },
+                { id: 'oven', name: 'Скорость печи', desc: 'Быстрее выпечка и готовка на станциях', basePrice: 150, max: 4 },
+                { id: 'prep', name: 'Скорость раскатки', desc: 'Быстрее работа за столом и суши-баром', basePrice: 130, max: 4 },
+                { id: 'tray', name: 'Размер подноса', desc: 'Слоты в руках: 1 → 2 → 3', basePrice: 140, max: 3 },
+                { id: 'tips', name: 'Чаевые+', desc: '+25% к чаевым за заказ', basePrice: 160, max: 4 },
+                { id: 'patience', name: 'Терпение гостей', desc: 'Гости ждут дольше', basePrice: 130, max: 4 }
+            ];
+
+            var ACHIEVEMENTS = [
+                { id: 'first_order', name: 'Первый заказ', desc: 'Подайте первое блюдо гостю' },
+                { id: 'ten_orders', name: 'Мастер зала', desc: 'Обслужите 10 гостей' },
+                { id: 'pizza_pro', name: 'Пиццайоло', desc: 'Испеките пиццу в стальной печи' },
+                { id: 'sushi_pro', name: 'Суши-сенсей', desc: 'Приготовьте роллы' },
+                { id: 'drink_pro', name: 'Бармен', desc: 'Налейте напиток из диспенсера' },
+                { id: 'first_equip', name: 'Своя кухня', desc: 'Установите новое оборудование' },
+                { id: 'all_equip', name: 'Шеф-магнат', desc: 'Установите все 6 станций' },
+                { id: 'hero', name: 'Зоркий глаз', desc: 'Поймайте тихого грабителя' },
+                { id: 'kind_heart', name: 'Доброе сердце', desc: 'Помогите попрошайке' },
+                { id: 'cat_lover', name: 'Кошатник', desc: 'Погладьте бродячего кота' },
+                { id: 'clean_freak', name: 'Идеальная чистота', desc: 'Вымойте тарелку или вытрите лужу' },
+                { id: 'first_sleep', name: 'Сладких снов', desc: 'Закройте кафе и поспите дома' }
+            ];
+
+            var QUALITY_LABELS = { ultra: 'УЛЬТРА', high: 'ВЫСОКОЕ', medium: 'СРЕДНЕЕ' };
+
+            function $(id) { return document.getElementById(id); }
+            function safeGet(k, fb) { try { var v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; } }
+            function safeGetJSON(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+
+            var defaultCtrl = { joyPx: 112, actPx: 92, hudPct: 100, sensPct: 100 };
+            var app = {
+                DISHES: DISHES,
+                EQUIPMENT_LIST: EQUIPMENT_LIST,
+                UPGRADES_LIST: UPGRADES_LIST,
+                ACHIEVEMENTS: ACHIEVEMENTS,
+                QUALITY_LABELS: QUALITY_LABELS,
+                cash: parseInt(safeGet('kr3d_cash', '0'), 10) || 0,
+                day: Math.max(1, parseInt(safeGet('kr3d_day', '1'), 10) || 1),
+                reputation: parseFloat(safeGet('kr3d_rep', '1.0')) || 1.0,
+                totalServed: parseInt(safeGet('kr3d_served', '0'), 10) || 0,
+                stock: parseInt(safeGet('kr3d_stock', '20'), 10) || 20,
+                ownedEquip: safeGetJSON('kr3d_owned_eq', {}),
+                installedEquip: safeGetJSON('kr3d_inst_eq', {}),
+                upgrades: Object.assign({ speed: 1, oven: 1, prep: 1, tray: 1, tips: 1, patience: 1 }, safeGetJSON('kr3d_upgrades', {})),
+                achievements: safeGetJSON('kr3d_ach', {}),
+                pendingInvest: parseInt(safeGet('kr3d_invest', '0'), 10) || 0,
+                ctrl: Object.assign({}, defaultCtrl, safeGetJSON('kr3d_ctrl_px', {})),
+                quality: safeGet('kr3d_quality', 'ultra'),
+                shopTab: 'equip',
+                playing: false,
+                paused: false,
+                soundOn: true,
+                dayTimeSec: 0,
+                dayDuration: 360,
+                isNight: false,
+                cafeOpen: true,
+                doorOpen: false,
+                powerOut: false,
+                catBuff: 0,
+                spiceBuff: 0,
+                dayEarned: 0,
+                dayTips: 0,
+                dayServed: 0,
+                dayEvents: 0,
+                dayRobberStatus: '—',
+                inventory: ['', '', ''],
+                activeSlot: 0,
+                placingEquip: null,
+                joyX: 0,
+                joyY: 0,
+                sprinting: false,
+                yaw: 0,
+                pitch: -0.04,
+                keys: {},
+                returnOverlayAfterCtrl: 'menu-overlay',
+                returnOverlayAfterShop: 'menu-overlay',
+                bridge: null
+            };
+            if (!QUALITY_LABELS[app.quality]) app.quality = 'ultra';
+            window.KR3D = app;
+
+            app.getDishLabel = function (id) { return DISHES[id] ? DISHES[id].name : (EXTRA_LABELS[id] || id || 'Пусто'); };
+            app.getDishIcon = function (id) { return DISHES[id] ? DISHES[id].icon : (EXTRA_ICONS[id] || '·'); };
+            app.getDishHint = function (id) { return DISHES[id] ? DISHES[id].hint : ''; };
+            app.getUnlockedDishes = function () {
+                var list = [];
+                Object.keys(DISHES).forEach(function (id) {
+                    var d = DISHES[id];
+                    if (d.starter || app.installedEquip[d.station]) list.push(id);
+                });
+                return list;
+            };
+            app.getMaxSlots = function () { return Math.min(3, Math.max(1, app.upgrades.tray || 1)); };
+            app.getHeld = function () { return app.inventory[app.activeSlot] || ''; };
+            app.setHeld = function (val) {
+                app.inventory[app.activeSlot] = val;
+                app.renderTray();
+                if (app.bridge && app.bridge.updateHeld) app.bridge.updateHeld();
+            };
+            app.giveItem = function (val) {
+                if (!app.inventory[app.activeSlot]) { app.setHeld(val); return true; }
+                var max = app.getMaxSlots();
+                for (var i = 0; i < max; i++) {
+                    if (!app.inventory[i]) { app.activeSlot = i; app.setHeld(val); return true; }
+                }
+                return false;
+            };
+            app.consumeItemFromAnySlot = function (val) {
+                if (app.inventory[app.activeSlot] === val) { app.setHeld(''); return true; }
+                var max = app.getMaxSlots();
+                for (var i = 0; i < max; i++) {
+                    if (app.inventory[i] === val) {
+                        app.inventory[i] = '';
+                        app.renderTray();
+                        if (app.bridge && app.bridge.updateHeld) app.bridge.updateHeld();
+                        return true;
+                    }
+                }
+                return false;
+            };
+            app.getCookSpeedMult = function () {
+                var m = 1 + ((app.upgrades.oven || 1) - 1) * 0.28;
+                if (app.spiceBuff > 0) m *= 1.45;
+                if (app.powerOut) m *= 0.45;
+                return m;
+            };
+            app.getPrepSpeedMult = function () {
+                return 1 + ((app.upgrades.prep || 1) - 1) * 0.28;
+            };
+            app.getTipMult = function () {
+                var m = 1 + ((app.upgrades.tips || 1) - 1) * 0.25;
+                if (app.catBuff > 0) m *= 1.5;
+                return m;
+            };
+            app.getPatienceMult = function () {
+                return 1 + ((app.upgrades.patience || 1) - 1) * 0.25;
+            };
+
+            app.showDebugError = function (msg) {
+                var box = $('debug-err'), txt = $('debug-err-text');
+                if (!box || !txt) return;
+                txt.textContent = String(msg || 'Ошибка').slice(0, 320);
+                box.classList.remove('hidden');
+            };
+            $('debug-err-close').addEventListener('click', function () { $('debug-err').classList.add('hidden'); });
+            window.onerror = function (msg, src, line, col) {
+                app.showDebugError('Ошибка: ' + msg + (line ? ' [' + line + ':' + (col || 0) + ']' : ''));
+                return false;
+            };
+            window.addEventListener('unhandledrejection', function (e) {
+                app.showDebugError('Сбой: ' + (e && e.reason ? (e.reason.message || e.reason) : 'Unhandled rejection'));
+            });
+
+            app.save = function () {
+                try {
+                    localStorage.setItem('kr3d_cash', String(app.cash));
+                    localStorage.setItem('kr3d_day', String(app.day));
+                    localStorage.setItem('kr3d_rep', app.reputation.toFixed(2));
+                    localStorage.setItem('kr3d_served', String(app.totalServed));
+                    localStorage.setItem('kr3d_stock', String(app.stock));
+                    localStorage.setItem('kr3d_owned_eq', JSON.stringify(app.ownedEquip));
+                    localStorage.setItem('kr3d_inst_eq', JSON.stringify(app.installedEquip));
+                    localStorage.setItem('kr3d_upgrades', JSON.stringify(app.upgrades));
+                    localStorage.setItem('kr3d_ach', JSON.stringify(app.achievements));
+                    localStorage.setItem('kr3d_invest', String(app.pendingInvest));
+                    localStorage.setItem('kr3d_ctrl_px', JSON.stringify(app.ctrl));
+                    localStorage.setItem('kr3d_quality', app.quality);
+                } catch (err) {}
+            };
+
+            var toastTimer = null;
+            app.toast = function (text, style) {
+                var el = $('toast'); if (!el) return;
+                el.textContent = text;
+                el.className = 'show' + (style ? ' ' + style : '');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+            };
+            app.unlockAch = function (id) {
+                if (app.achievements[id]) return;
+                app.achievements[id] = true;
+                var found = ACHIEVEMENTS.find(function (a) { return a.id === id; });
+                app.playSound('ach');
+                if (found) app.toast('🏆 ' + found.name, 'gold');
+                app.save(); app.syncMenu();
+            };
+
+            app.applyControlSizes = function () {
+                var jPx = Math.max(70, Math.min(160, app.ctrl.joyPx || 112));
+                var kPx = Math.round(jPx * 0.4);
+                var jz = $('joystick-zone'), jk = $('joystick-knob');
+                jz.style.width = jPx + 'px'; jz.style.height = jPx + 'px';
+                jk.style.width = kPx + 'px'; jk.style.height = kPx + 'px';
+                jk.style.marginTop = -(kPx / 2) + 'px'; jk.style.marginLeft = -(kPx / 2) + 'px';
+                var aPx = Math.max(68, Math.min(130, app.ctrl.actPx || 92));
+                var ba = $('btn-action');
+                ba.style.width = aPx + 'px'; ba.style.height = aPx + 'px';
+                ba.style.fontSize = Math.max(9, Math.round(aPx * 0.12)) + 'px';
+                var hScale = Math.max(0.75, Math.min(1.35, (app.ctrl.hudPct || 100) / 100));
+                $('hud-card').style.transform = 'scale(' + hScale.toFixed(2) + ')';
+                $('hud-controls').style.transform = 'scale(' + hScale.toFixed(2) + ')';
+                $('tray-slots').style.transform = 'scale(' + hScale.toFixed(2) + ')';
+            };
+
+            app.syncQualityUI = function () {
+                document.querySelectorAll('#menu-quality-row .q-chip').forEach(function (c) {
+                    c.classList.toggle('active', c.dataset.q === app.quality);
+                });
+                $('btn-pause-quality').textContent = 'ГРАФИКА: ' + QUALITY_LABELS[app.quality];
+            };
+
+            app.syncMenu = function () {
+                $('btn-play').textContent = (app.day > 1 || app.totalServed > 0 ? 'ПРОДОЛЖИТЬ' : 'НАЧАТЬ СМЕНУ') + ' (ДЕНЬ ' + app.day + ')';
+                var achDone = Object.keys(app.achievements).length;
+                $('btn-achievements-open').textContent = '🏆 ДОСТИЖЕНИЯ (' + achDone + '/12)';
+                $('ach-count').textContent = String(achDone);
+                $('shop-cash').textContent = String(app.cash);
+                app.syncQualityUI();
+            };
+
+            app.renderTray = function () {
+                var wrap = $('tray-slots');
+                var max = app.getMaxSlots();
+                if (app.activeSlot >= max) app.activeSlot = 0;
+                wrap.innerHTML = '';
+                for (var i = 0; i < max; i++) {
+                    (function (idx) {
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'tray-slot' + (idx === app.activeSlot ? ' active' : '');
+                        var item = app.inventory[idx] || '';
+                        btn.innerHTML = '<span class="slot-num">' + (idx + 1) + '</span><span>' + app.getDishIcon(item) + '</span>';
+                        btn.addEventListener('click', function (e) {
+                            e.stopPropagation();
+                            app.activeSlot = idx; app.renderTray();
+                            if (app.bridge && app.bridge.updateHeld) app.bridge.updateHeld();
+                            app.playSound('ui');
+                        });
+                        wrap.appendChild(btn);
+                    })(i);
+                }
+            };
+
+            app.getClockStr = function () {
+                var frac = Math.min(1, Math.max(0, app.dayTimeSec / app.dayDuration));
+                var totalMin = Math.floor(8 * 60 + frac * 14 * 60);
+                return String(Math.floor(totalMin / 60)).padStart(2, '0') + ':' + String(totalMin % 60).padStart(2, '0');
+            };
+
+            app.syncHud = function () {
+                $('val-day').textContent = 'ДЕНЬ ' + app.day;
+                $('val-clock').textContent = app.isNight ? '22:00' : app.getClockStr();
+                $('val-open-tag').style.color = app.cafeOpen ? '#4ade80' : '#f87171';
+                $('val-cash').textContent = app.cash + ' ₽';
+                $('val-rep').textContent = '★ ' + Math.min(5, app.reputation).toFixed(1);
+                var buffs = [];
+                if (app.catBuff > 0) buffs.push('🐱 x1.5 ' + Math.ceil(app.catBuff) + 'с');
+                if (app.spiceBuff > 0) buffs.push('🌶️ x1.5');
+                if (app.powerOut) buffs.push('⚡ НЕТ СВЕТА');
+                $('val-buffs').innerHTML = buffs.length ? buffs.join(' • ') : ('Обслужено: <span style="color:#ff9d2e">' + app.dayServed + '</span>');
+                var obj = $('objective-banner');
+                if (app.isNight) {
+                    obj.classList.remove('hidden');
+                    obj.textContent = app.cafeOpen ? '22:00 — Закройте кафе (табличка на двери) и идите домой спать!' : 'Кафе закрыто! Перейдите дорогу в «МОЙ ДОМ» и лягте спать.';
+                } else obj.classList.add('hidden');
+            };
+
+            // Procedural WebAudio SFX
+            var audioCtx = null;
+            function initAudio() {
+                if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {}); return; }
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) { try { audioCtx = new AC(); } catch (e) {} }
+            }
+            app.playSound = function (kind) {
+                if (!app.soundOn) return;
+                initAudio(); if (!audioCtx) return;
+                var now = audioCtx.currentTime;
+                function tone(f1, f2, type, dur, vol, delay) {
+                    try {
+                        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                        o.type = type; o.frequency.setValueAtTime(f1, now + (delay || 0));
+                        if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + (delay || 0) + dur);
+                        g.gain.setValueAtTime(vol, now + (delay || 0));
+                        g.gain.exponentialRampToValueAtTime(0.001, now + (delay || 0) + dur);
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.start(now + (delay || 0)); o.stop(now + (delay || 0) + dur);
+                    } catch (e) {}
+                }
+                function noise(dur, vol) {
+                    try {
+                        var len = Math.floor(audioCtx.sampleRate * dur);
+                        var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+                        var data = buf.getChannelData(0);
+                        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+                        var src = audioCtx.createBufferSource(); src.buffer = buf;
+                        var filt = audioCtx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 1800;
+                        var g = audioCtx.createGain();
+                        g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                        src.connect(filt); filt.connect(g); g.connect(audioCtx.destination);
+                        src.start(now); src.stop(now + dur);
+                    } catch (e) {}
+                }
+                if (kind === 'ui') tone(520, 680, 'sine', 0.06, 0.06, 0);
+                else if (kind === 'pickup') tone(340, 560, 'triangle', 0.09, 0.08, 0);
+                else if (kind === 'chop') { tone(190, 90, 'square', 0.04, 0.06, 0); tone(190, 90, 'square', 0.04, 0.06, 0.09); tone(190, 90, 'square', 0.04, 0.06, 0.18); }
+                else if (kind === 'pour') noise(0.35, 0.045);
+                else if (kind === 'sizzle') noise(0.4, 0.04);
+                else if (kind === 'scrub') noise(0.28, 0.035);
+                else if (kind === 'zap') { tone(240, 60, 'sawtooth', 0.18, 0.08, 0); noise(0.12, 0.06); }
+                else if (kind === 'cook') tone(260, 420, 'triangle', 0.15, 0.06, 0);
+                else if (kind === 'door_bell') { tone(1318, 1318, 'sine', 0.35, 0.08, 0); tone(1760, 1760, 'sine', 0.42, 0.06, 0.09); }
+                else if (kind === 'oven_bell') { tone(1046, 1046, 'triangle', 0.38, 0.09, 0); tone(1568, 1568, 'sine', 0.34, 0.07, 0.05); }
+                else if (kind === 'cash') { tone(880, 880, 'triangle', 0.1, 0.09, 0); tone(1320, 1320, 'triangle', 0.2, 0.1, 0.08); }
+                else if (kind === 'ach') { tone(523, 523, 'triangle', 0.11, 0.09, 0); tone(659, 659, 'triangle', 0.11, 0.09, 0.09); tone(784, 784, 'triangle', 0.22, 0.1, 0.18); }
+                else if (kind === 'purr') { tone(110, 130, 'sine', 0.3, 0.08, 0); tone(130, 100, 'sine', 0.32, 0.06, 0.2); }
+                else if (kind === 'night') { tone(440, 330, 'sine', 0.45, 0.08, 0); tone(330, 261, 'sine', 0.65, 0.07, 0.28); }
+                else if (kind === 'error') tone(180, 115, 'sawtooth', 0.16, 0.07, 0);
+            };
+
+            var OVERLAYS = ['menu-overlay', 'pause-overlay', 'shop-overlay', 'recipes-overlay', 'ctrl-overlay', 'ach-overlay', 'choice-overlay', 'report-overlay'];
+            function showOverlay(id) {
+                OVERLAYS.forEach(function (ov) { $(ov).classList.toggle('hidden', ov !== id); });
+                $('menu-top-controls').classList.toggle('hidden', id !== 'menu-overlay');
+            }
+            function hideOverlays() {
+                OVERLAYS.forEach(function (ov) { $(ov).classList.add('hidden'); });
+                $('menu-top-controls').classList.add('hidden');
+            }
+
+            app.openChoiceModal = function (badge, title, desc, options) {
+                $('choice-badge').textContent = badge;
+                $('choice-title').textContent = title;
+                $('choice-desc').textContent = desc;
+                var box = $('choice-buttons'); box.innerHTML = '';
+                options.forEach(function (opt) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'btn ' + (opt.primary ? 'btn-primary' : 'btn-secondary');
+                    b.textContent = opt.label;
+                    b.addEventListener('click', function () { hideOverlays(); app.paused = false; if (opt.onClick) opt.onClick(); });
+                    box.appendChild(b);
+                });
+                app.paused = true; showOverlay('choice-overlay');
+            };
+
+            app.openDishPicker = function (title, dishIds, orderedSet, onSelect) {
+                $('dp-title').textContent = title;
+                var list = $('dp-list'); list.innerHTML = '';
+                dishIds.forEach(function (id) {
+                    var d = DISHES[id]; if (!d) return;
+                    var isOrd = !!orderedSet[id];
+                    var card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'dp-card' + (isOrd ? ' ordered' : '');
+                    card.innerHTML = '<div class="dp-icon">' + d.icon + '</div><div class="dp-name">' + d.name + '</div>' + (isOrd ? '<div class="dp-tag">ЗАКАЗ!</div>' : '<div class="dp-tag" style="color:#b5a99c">' + d.price + ' ₽</div>');
+                    card.addEventListener('click', function (e) { e.stopPropagation(); app.closeDishPicker(); onSelect(id); });
+                    list.appendChild(card);
+                });
+                $('dish-picker').classList.remove('hidden');
+            };
+            app.closeDishPicker = function () { $('dish-picker').classList.add('hidden'); };
+            $('dp-close').addEventListener('click', function () { app.closeDishPicker(); });
+
+            app.startPlacement = function (equipId) {
+                app.placingEquip = equipId;
+                var eq = EQUIPMENT_LIST.find(function (e) { return e.id === equipId; });
+                $('placement-text').textContent = 'Установка: ' + (eq ? eq.name : equipId);
+                $('placement-banner').classList.remove('hidden');
+                hideOverlays(); app.paused = false;
+                if (app.bridge && app.bridge.setPlacementMode) app.bridge.setPlacementMode(equipId);
+                app.toast('Подойдите к зелёному слоту на кухне и нажмите ДЕЙСТВИЕ', 'success');
+            };
+            app.stopPlacement = function () {
+                app.placingEquip = null;
+                $('placement-banner').classList.add('hidden');
+                if (app.bridge && app.bridge.setPlacementMode) app.bridge.setPlacementMode(null);
+            };
+            $('btn-cancel-place').addEventListener('click', function () { app.stopPlacement(); });
+
+            function renderShop() {
+                $('shop-cash').textContent = String(app.cash);
+                document.querySelectorAll('#shop-tabs .tab-btn').forEach(function (t) {
+                    t.classList.toggle('active', t.dataset.tab === app.shopTab);
+                });
+                var box = $('shop-items'); box.innerHTML = '';
+                if (app.shopTab === 'equip') {
+                    EQUIPMENT_LIST.forEach(function (eq) {
+                        var owned = !!app.ownedEquip[eq.id], installed = !!app.installedEquip[eq.id];
+                        var row = document.createElement('div'); row.className = 'list-item';
+                        row.innerHTML = '<div><h3>' + eq.name + (installed ? ' ✅' : '') + '</h3><p>' + eq.desc + '</p></div>';
+                        var b = document.createElement('button'); b.type = 'button';
+                        if (!owned) {
+                            b.className = 'item-btn'; b.disabled = app.cash < eq.price; b.textContent = eq.price + ' ₽';
+                            b.addEventListener('click', function () {
+                                if (app.cash < eq.price) return;
+                                app.cash -= eq.price; app.ownedEquip[eq.id] = true;
+                                app.playSound('cash'); app.save(); app.syncMenu();
+                                if (app.playing) app.startPlacement(eq.id);
+                                else { renderShop(); app.toast('Куплено! Зайдите в игру и установите', 'success'); }
+                            });
+                        } else {
+                            b.className = 'item-btn alt'; b.textContent = installed ? 'ПЕРЕСТАВИТЬ' : 'УСТАНОВИТЬ';
+                            b.addEventListener('click', function () { if (!app.playing) startGame(); app.startPlacement(eq.id); });
+                        }
+                        row.appendChild(b); box.appendChild(row);
+                    });
+                } else {
+                    UPGRADES_LIST.forEach(function (u) {
+                        var lvl = app.upgrades[u.id] || 1, price = u.basePrice * lvl;
+                        var row = document.createElement('div'); row.className = 'list-item';
+                        row.innerHTML = '<div><h3>' + u.name + ' (ур. ' + lvl + '/' + u.max + ')</h3><p>' + u.desc + '</p></div>';
+                        var b = document.createElement('button'); b.type = 'button'; b.className = 'item-btn';
+                        b.disabled = lvl >= u.max || app.cash < price; b.textContent = lvl >= u.max ? 'МАКС' : price + ' ₽';
+                        b.addEventListener('click', function () {
+                            if (lvl >= u.max || app.cash < price) return;
+                            app.cash -= price; app.upgrades[u.id] = lvl + 1;
+                            app.playSound('cash'); app.save(); app.syncMenu(); app.renderTray(); renderShop();
+                        });
+                        row.appendChild(b); box.appendChild(row);
+                    });
+                }
+            }
+
+            function renderRecipes() {
+                $('recipes-unlocked-count').textContent = String(app.getUnlockedDishes().length);
+                var grid = $('recipe-grid'); grid.innerHTML = '';
+                Object.keys(DISHES).forEach(function (id) {
+                    var d = DISHES[id], isOpen = d.starter || !!app.installedEquip[d.station];
+                    var c = document.createElement('div'); c.className = 'recipe-card' + (isOpen ? '' : ' locked');
+                    c.innerHTML = '<div class="rc-top"><span>' + d.icon + '</span><span>' + (isOpen ? '✅' : '🔒') + '</span></div><div class="rc-name">' + d.name + '</div><div class="rc-sub">' + d.price + ' ₽ • ' + d.hint + '</div>';
+                    grid.appendChild(c);
+                });
+            }
+            function renderAch() {
+                var box = $('ach-list'); box.innerHTML = '';
+                ACHIEVEMENTS.forEach(function (a) {
+                    var done = !!app.achievements[a.id];
+                    var row = document.createElement('div'); row.className = 'list-item'; row.style.opacity = done ? '1' : '0.45';
+                    row.innerHTML = '<div><h3>' + (done ? '🏆 ' : '🔒 ') + a.name + '</h3><p>' + a.desc + '</p></div>';
+                    box.appendChild(row);
+                });
+            }
+            function syncCtrlSliders() {
+                $('sl-joy-size').value = String(app.ctrl.joyPx); $('lbl-joy-size').textContent = app.ctrl.joyPx + 'px';
+                $('sl-act-size').value = String(app.ctrl.actPx); $('lbl-act-size').textContent = app.ctrl.actPx + 'px';
+                $('sl-hud-size').value = String(app.ctrl.hudPct); $('lbl-hud-size').textContent = (app.ctrl.hudPct / 100).toFixed(2) + '×';
+                $('sl-sens').value = String(app.ctrl.sensPct); $('lbl-sens').textContent = (app.ctrl.sensPct / 100).toFixed(1) + '×';
+            }
+            ['sl-joy-size', 'sl-act-size', 'sl-hud-size', 'sl-sens'].forEach(function (id) {
+                $(id).addEventListener('input', function () {
+                    app.ctrl.joyPx = parseInt($('sl-joy-size').value, 10);
+                    app.ctrl.actPx = parseInt($('sl-act-size').value, 10);
+                    app.ctrl.hudPct = parseInt($('sl-hud-size').value, 10);
+                    app.ctrl.sensPct = parseInt($('sl-sens').value, 10);
+                    syncCtrlSliders(); app.applyControlSizes(); app.save();
+                });
+            });
+
+            function startGame() {
+                initAudio();
+                app.playing = true; app.paused = false;
+                app.dayTimeSec = 0; app.isNight = false; app.cafeOpen = true;
+                app.powerOut = false; app.spiceBuff = 0; app.catBuff = 0;
+                app.dayEarned = 0; app.dayTips = 0; app.dayServed = 0; app.dayEvents = 0; app.dayRobberStatus = '—';
+                app.inventory = ['', '', '']; app.activeSlot = 0;
+                app.stopPlacement(); hideOverlays();
+                $('hud').classList.remove('hidden'); $('crosshair').classList.remove('hidden');
+                app.applyControlSizes(); app.renderTray();
+                if (app.bridge && app.bridge.startDay) app.bridge.startDay();
+                app.syncHud();
+            }
+
+            app.triggerSleep = function () {
+                app.playSound('night'); app.paused = true;
+                var fade = $('sleep-fade'); fade.classList.add('active');
+                setTimeout(function () {
+                    if (app.pendingInvest > 0) { app.cash += app.pendingInvest; app.dayEarned += app.pendingInvest; app.pendingInvest = 0; }
+                    app.unlockAch('first_sleep');
+                    $('rep-badge').textContent = 'День ' + app.day + ' завершён';
+                    $('rep-earned').textContent = app.dayEarned + ' ₽';
+                    $('rep-tips').textContent = app.dayTips + ' ₽';
+                    $('rep-served').textContent = String(app.dayServed);
+                    $('rep-events').textContent = String(app.dayEvents);
+                    $('rep-robber').textContent = app.dayRobberStatus;
+                    $('rep-stars').textContent = '★ ' + Math.min(5, app.reputation).toFixed(1);
+                    app.day++; $('btn-wake-up').textContent = 'ПРОСНУТЬСЯ — ДЕНЬ ' + app.day;
+                    app.save(); fade.classList.remove('active'); showOverlay('report-overlay');
+                }, 700);
+            };
+
+            function toggleFullscreen() {
+                var el = document.documentElement;
+                var fs = document.fullscreenElement || document.webkitFullscreenElement;
+                try {
+                    if (!fs) {
+                        var req = el.requestFullscreen || el.webkitRequestFullscreen;
+                        if (req) req.call(el).catch(function () { app.toast('На iOS: Поделиться → На экран «Домой»'); });
+                        else app.toast('На iOS: Поделиться → На экран «Домой»');
+                    } else {
+                        var ex = document.exitFullscreen || document.webkitExitFullscreen;
+                        if (ex) ex.call(document).catch(function () {});
+                    }
+                } catch (e) {}
+            }
+
+            document.addEventListener('click', function (e) {
+                var tab = e.target.closest('#shop-tabs .tab-btn');
+                if (tab) { app.shopTab = tab.dataset.tab; renderShop(); return; }
+                var qChip = e.target.closest('#menu-quality-row .q-chip');
+                if (qChip && qChip.dataset.q) {
+                    app.quality = qChip.dataset.q; app.save(); app.syncQualityUI();
+                    if (app.bridge && app.bridge.applyQuality) app.bridge.applyQuality(app.quality);
+                    app.toast('Графика: ' + QUALITY_LABELS[app.quality], 'success');
+                    return;
+                }
+                var btn = e.target.closest('button'); if (!btn) return;
+                initAudio();
+                var id = btn.id;
+                if (id === 'btn-play') { app.playSound('ui'); startGame(); }
+                else if (id === 'btn-shop-open') { app.returnOverlayAfterShop = 'menu-overlay'; renderShop(); showOverlay('shop-overlay'); }
+                else if (id === 'btn-pause-shop' || id === 'btn-hud-shop') { app.paused = true; app.returnOverlayAfterShop = id === 'btn-hud-shop' ? '' : 'pause-overlay'; renderShop(); showOverlay('shop-overlay'); }
+                else if (id === 'btn-shop-close') { if (app.returnOverlayAfterShop) showOverlay(app.returnOverlayAfterShop); else { hideOverlays(); app.paused = false; } }
+                else if (id === 'btn-recipes-open') { renderRecipes(); showOverlay('recipes-overlay'); }
+                else if (id === 'btn-recipes-close') showOverlay('menu-overlay');
+                else if (id === 'btn-ctrl-open') { app.returnOverlayAfterCtrl = 'menu-overlay'; syncCtrlSliders(); showOverlay('ctrl-overlay'); }
+                else if (id === 'btn-pause-ctrl') { app.returnOverlayAfterCtrl = 'pause-overlay'; syncCtrlSliders(); showOverlay('ctrl-overlay'); }
+                else if (id === 'btn-ctrl-reset') { app.ctrl = Object.assign({}, defaultCtrl); syncCtrlSliders(); app.applyControlSizes(); app.save(); }
+                else if (id === 'btn-ctrl-close') showOverlay(app.returnOverlayAfterCtrl || 'menu-overlay');
+                else if (id === 'btn-achievements-open') { renderAch(); showOverlay('ach-overlay'); }
+                else if (id === 'btn-ach-close') showOverlay('menu-overlay');
+                else if (id === 'btn-pause') { app.paused = true; app.closeDishPicker(); showOverlay('pause-overlay'); }
+                else if (id === 'btn-resume') { app.paused = false; hideOverlays(); }
+                else if (id === 'btn-skip-night') {
+                    app.dayTimeSec = app.dayDuration; app.isNight = true; app.paused = false; hideOverlays();
+                    app.playSound('night'); app.toast('22:00 — Закройте кафе и идите домой спать!', 'gold'); app.syncHud();
+                }
+                else if (id === 'btn-pause-quality') {
+                    var ord = ['ultra', 'high', 'medium'];
+                    app.quality = ord[(ord.indexOf(app.quality) + 1) % ord.length];
+                    app.save(); app.syncQualityUI();
+                    if (app.bridge && app.bridge.applyQuality) app.bridge.applyQuality(app.quality);
+                }
+                else if (id === 'btn-quit') {
+                    app.playing = false; app.paused = false; app.stopPlacement(); app.closeDishPicker();
+                    $('hud').classList.add('hidden'); $('crosshair').classList.add('hidden'); $('prompt-box').classList.add('hidden');
+                    showOverlay('menu-overlay'); app.syncMenu();
+                }
+                else if (id === 'btn-wake-up') { app.playSound('ui'); startGame(); }
+                else if (id === 'btn-sound-toggle' || id === 'btn-menu-sound') {
+                    app.soundOn = !app.soundOn;
+                    $('btn-sound-toggle').textContent = app.soundOn ? '🎵' : '🔇';
+                    $('btn-menu-sound').textContent = app.soundOn ? '🎵' : '🔇';
+                }
+                else if (id === 'btn-fs' || id === 'btn-menu-fs') toggleFullscreen();
+                else if (id === 'btn-action') { if (app.bridge && app.bridge.action) app.bridge.action(); }
+            });
+
+            // Joystick + Touch Look Swipe + Desktop Mouse Drag Look
+            var zone = $('joystick-zone'), knob = $('joystick-knob'), joyId = null, lookId = null, lastLX = 0, lastLY = 0, mouseDown = false, mX = 0, mY = 0;
+            zone.addEventListener('touchstart', function (e) { e.preventDefault(); initAudio(); joyId = e.changedTouches[0].identifier; }, { passive: false });
+            zone.addEventListener('touchmove', function (e) {
+                if (joyId === null) return; e.preventDefault();
+                for (var i = 0; i < e.changedTouches.length; i++) {
+                    var t = e.changedTouches[i]; if (t.identifier !== joyId) continue;
+                    var r = zone.getBoundingClientRect(), max = r.width * 0.36;
+                    var dx = t.clientX - (r.left + r.width / 2), dy = t.clientY - (r.top + r.height / 2);
+                    var cl = Math.min(Math.hypot(dx, dy), max), ang = Math.atan2(dy, dx);
+                    app.joyX = (Math.cos(ang) * cl) / max; app.joyY = (Math.sin(ang) * cl) / max;
+                    app.sprinting = Math.hypot(app.joyX, app.joyY) > 0.78;
+                    zone.classList.toggle('sprinting', app.sprinting);
+                    knob.style.transform = 'translate(' + (Math.cos(ang) * cl) + 'px,' + (Math.sin(ang) * cl) + 'px)';
+                }
+            }, { passive: false });
+            function resetJoy(e) {
+                for (var i = 0; i < e.changedTouches.length; i++) {
+                    if (e.changedTouches[i].identifier === joyId) {
+                        joyId = null; app.joyX = 0; app.joyY = 0; app.sprinting = false;
+                        zone.classList.remove('sprinting'); knob.style.transform = 'translate(0,0)';
+                    }
+                }
+            }
+            zone.addEventListener('touchend', resetJoy); zone.addEventListener('touchcancel', resetJoy);
+
+            var gc = $('game-container');
+            gc.addEventListener('touchstart', function (e) {
+                if (!app.playing || app.paused) return;
+                for (var i = 0; i < e.changedTouches.length; i++) {
+                    var t = e.changedTouches[i];
+                    if (t.identifier !== joyId && lookId === null) { lookId = t.identifier; lastLX = t.clientX; lastLY = t.clientY; }
+                }
+            }, { passive: true });
+            gc.addEventListener('touchmove', function (e) {
+                if (lookId === null || !app.playing || app.paused) return;
+                var sens = 0.0052 * ((app.ctrl.sensPct || 100) / 100);
+                for (var i = 0; i < e.changedTouches.length; i++) {
+                    var t = e.changedTouches[i];
+                    if (t.identifier !== lookId) continue;
+                    app.yaw -= (t.clientX - lastLX) * sens;
+                    app.pitch = Math.max(-0.9, Math.min(0.85, app.pitch - (t.clientY - lastLY) * sens));
+                    lastLX = t.clientX; lastLY = t.clientY;
+                }
+            }, { passive: true });
+            function resetLook(e) {
+                for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === lookId) lookId = null;
+            }
+            gc.addEventListener('touchend', resetLook); gc.addEventListener('touchcancel', resetLook);
+
+            gc.addEventListener('mousedown', function (e) { if (!app.playing || app.paused) return; mouseDown = true; mX = e.clientX; mY = e.clientY; });
+            window.addEventListener('mousemove', function (e) {
+                if (!mouseDown || !app.playing || app.paused) return;
+                var sens = 0.004 * ((app.ctrl.sensPct || 100) / 100);
+                app.yaw -= (e.clientX - mX) * sens;
+                app.pitch = Math.max(-0.9, Math.min(0.85, app.pitch - (e.clientY - mY) * sens));
+                mX = e.clientX; mY = e.clientY;
+            });
+            window.addEventListener('mouseup', function () { mouseDown = false; });
+
+            window.addEventListener('keydown', function (e) {
+                app.keys[e.code] = true;
+                if (!app.playing) return;
+                if (e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); if (!app.paused && app.bridge && app.bridge.action) app.bridge.action(); }
+                else if (e.code === 'Escape' || e.code === 'KeyP') { app.paused = !app.paused; if (app.paused) showOverlay('pause-overlay'); else hideOverlays(); }
+                else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
+                    var idx = parseInt(e.code.replace('Digit', ''), 10) - 1;
+                    if (idx < app.getMaxSlots()) { app.activeSlot = idx; app.renderTray(); if (app.bridge && app.bridge.updateHeld) app.bridge.updateHeld(); }
+                }
+            });
+            window.addEventListener('keyup', function (e) { app.keys[e.code] = false; });
+
+            app.applyControlSizes(); app.syncMenu();
+        })();
+    </script>
+
+    <!-- SCRIPT 2: THREE.JS R160 ULTRA-DETAILED 3D ENGINE -->
+    <script type="module">
+        async function boot3DEngine() {
+            const app = window.KR3D;
+            const loadPill = document.getElementById('loading-pill');
+            function hidePill() { if (loadPill) loadPill.classList.add('hidden'); }
+
+            let THREE;
+            try {
+                THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+            } catch (e1) {
+                try {
+                    THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+                } catch (e2) {
+                    hidePill();
+                    app.showDebugError('Не удалось загрузить Three.js CDN');
+                    return;
+                }
+            }
+
+            // ---------- Procedural PBR Canvas Textures ----------
+            function makeSteelTex() {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#c8d0d6'; ctx.fillRect(0, 0, 256, 256);
+                for (let y = 0; y < 256; y += 2) {
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(50,60,70,0.07)';
+                    ctx.fillRect(0, y, 256, 1);
+                }
+                const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+            }
+            function makeCheckerTex() {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#ede6dc'; ctx.fillRect(0, 0, 256, 256);
+                ctx.fillStyle = '#241f1b'; ctx.fillRect(0, 0, 128, 128); ctx.fillRect(128, 128, 128, 128);
+                ctx.strokeStyle = 'rgba(80,70,60,0.35)'; ctx.lineWidth = 4; ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 128, 128, 128);
+                const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 4); t.colorSpace = THREE.SRGBColorSpace; return t;
+            }
+            function makeSubwayTileTex() {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#e8e0d4'; ctx.fillRect(0, 0, 256, 256);
+                ctx.strokeStyle = 'rgba(130,115,98,0.45)'; ctx.lineWidth = 3;
+                for (let y = 0; y < 256; y += 32) {
+                    const off = ((y / 32) % 2) * 32;
+                    for (let x = -32; x < 288; x += 64) {
+                        ctx.fillStyle = (x + y) % 64 === 0 ? '#f0e9de' : '#e5ddd0';
+                        ctx.fillRect(x + off + 2, y + 2, 60, 28); ctx.strokeRect(x + off, y, 64, 32);
+                    }
+                }
+                const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 2); t.colorSpace = THREE.SRGBColorSpace; return t;
+            }
+            function makeParquetTex() {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#7b5030'; ctx.fillRect(0, 0, 256, 256);
+                for (let y = 0; y < 256; y += 32) {
+                    const off = ((y / 32) % 2) * 64;
+                    for (let x = -64; x < 320; x += 128) {
+                        ctx.fillStyle = (x + y) % 64 === 0 ? '#855735' : '#6c4529';
+                        ctx.fillRect(x + off + 1, y + 1, 126, 30);
+                        ctx.strokeStyle = 'rgba(30,15,5,0.45)'; ctx.lineWidth = 2; ctx.strokeRect(x + off, y, 128, 32);
+                    }
+                }
+                const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 4); t.colorSpace = THREE.SRGBColorSpace; return t;
+            }
+            function makeStoneHearthTex() {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#6c5a4b'; ctx.fillRect(0, 0, 256, 256);
+                for (let i = 0; i < 420; i++) {
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(200,175,145,0.14)' : 'rgba(30,22,16,0.18)';
+                    ctx.fillRect(Math.random() * 256, Math.random() * 256, 6, 4);
+                }
+                const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+            }
+            function makeBrickTex() {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#5a3326'; ctx.fillRect(0, 0, 256, 256);
+                ctx.strokeStyle = 'rgba(30,14,10,0.55)'; ctx.lineWidth = 3;
+                for (let y = 0; y < 256; y += 32) {
+                    const off = ((y / 32) % 2) * 32;
+                    for (let x = -32; x < 288; x += 64) {
+                        ctx.fillStyle = '#6d3e2c'; ctx.fillRect(x + off + 2, y + 2, 60, 28); ctx.strokeRect(x + off, y, 64, 32);
+                    }
+                }
+                const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 2); t.colorSpace = THREE.SRGBColorSpace; return t;
+            }
+            function makeAsphaltTex() {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#1e2028'; ctx.fillRect(0, 0, 256, 256);
+                for (let i = 0; i < 650; i++) {
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.16)';
+                    ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+                }
+                ctx.fillStyle = '#d8d8cc'; ctx.fillRect(0, 124, 64, 8); ctx.fillRect(128, 124, 64, 8);
+                const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 1); t.colorSpace = THREE.SRGBColorSpace; return t;
+            }
+            function makeChalkboardTex() {
+                const c = document.createElement('canvas'); c.width = 512; c.height = 320;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#1c2420'; ctx.fillRect(0, 0, 512, 320);
+                ctx.strokeStyle = '#6c4529'; ctx.lineWidth = 18; ctx.strokeRect(9, 9, 494, 302);
+                ctx.fillStyle = '#ffe599'; ctx.font = '900 32px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('МЕНЮ БИСТРО ОГОНЁК', 256, 62);
+                ctx.fillStyle = '#f4f0e8'; ctx.font = '700 22px sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText('Маргарита .............. 85 ₽', 46, 118);
+                ctx.fillText('Пепперони ............. 100 ₽', 46, 154);
+                ctx.fillText('Филадельфия ........... 105 ₽', 46, 190);
+                ctx.fillText('Кола / Цитрус .......... 45 ₽', 46, 226);
+                ctx.fillStyle = '#86efac'; ctx.fillText('Матча .................. 50 ₽', 46, 262);
+                const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+            }
+            function makeBoardTex(text, bg, fg, border) {
+                const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
+                ctx.lineWidth = 10; ctx.strokeStyle = border; ctx.strokeRect(6, 6, 500, 116);
+                ctx.fillStyle = fg; ctx.font = '900 40px -apple-system, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, 66);
+                const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+            }
+            function makeBoardMesh(text, bg, fg, border, w, h) {
+                return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: makeBoardTex(text, bg, fg, border) }));
+            }
+            function makeShadowDisc(r) {
+                const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+                const ctx = c.getContext('2d');
+                const g = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+                g.addColorStop(0, 'rgba(0,0,0,0.48)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+                const t = new THREE.CanvasTexture(c);
+                const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+                m.rotation.set(-Math.PI / 2, 0, 0); return m;
+            }
+
+            // Realistic carpentry chair
+            function createChair(fabricCol) {
+                const g = new THREE.Group();
+                const wood = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.65 });
+                const pad = new THREE.MeshStandardMaterial({ color: fabricCol || 0x8f2d26, roughness: 0.85 });
+                [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]].forEach(function (lp) {
+                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.017, 0.45, 8), wood);
+                    leg.position.set(lp[0], 0.225, lp[1]); leg.rotation.set(lp[1] * 0.25, 0, -lp[0] * 0.25); g.add(leg);
+                });
+                const stL = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, 0.36), wood); stL.position.set(-0.18, 0.16, 0);
+                const stR = stL.clone(); stR.position.set(0.18, 0.16, 0);
+                const stC = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.022, 0.022), wood); stC.position.set(0, 0.16, 0);
+                const seatFrame = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.04, 0.44), wood); seatFrame.position.set(0, 0.45, 0);
+                const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.045, 0.39), pad); cushion.position.set(0, 0.485, 0);
+                g.add(stL, stR, stC, seatFrame, cushion);
+                [-0.19, 0.19].forEach(function (px) {
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.5, 8), wood);
+                    post.position.set(px, 0.71, -0.2); post.rotation.set(-0.14, 0, 0); g.add(post);
+                });
+                const crest = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.032), wood); crest.position.set(0, 0.93, -0.23); crest.rotation.set(-0.14, 0, 0); g.add(crest);
+                [-0.1, 0, 0.1].forEach(function (sx) {
+                    const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 6), wood); sp.position.set(sx, 0.69, -0.2); sp.rotation.set(-0.14, 0, 0); g.add(sp);
+                });
+                const sh = makeShadowDisc(0.32); sh.position.set(0, 0.008, 0); g.add(sh);
+                return g;
+            }
+
+            // Procedural 3D dishes
+            function buildDish3D(type, scale) {
+                const g = new THREE.Group(), s = scale || 1;
+                if (type === 'dough') {
+                    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.14 * s, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf6e2bc }));
+                    ball.scale.set(1, 0.65, 1); g.add(ball);
+                } else if (type.indexOf('pizza') !== -1 || type === 'burnt') {
+                    const b = type === 'burnt', r = type.indexOf('raw_') === 0, p = type.indexOf('pepp') !== -1;
+                    const crust = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * s, 0.19 * s, 0.03 * s, 16), new THREE.MeshStandardMaterial({ color: b ? 0x221c1a : r ? 0xf2d3a0 : 0xc97b32 }));
+                    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.165 * s, 0.165 * s, 0.02 * s, 14), new THREE.MeshStandardMaterial({ color: b ? 0x332b28 : r ? 0xd94430 : 0xf4c44e }));
+                    top.position.set(0, 0.018 * s, 0); g.add(crust, top);
+                    if (p && !b) {
+                        const pm = new THREE.MeshStandardMaterial({ color: 0xb0281a });
+                        [[0, 0], [0.08, 0.05], [-0.08, 0.05], [0.05, -0.08], [-0.06, -0.07]].forEach(function (pt) {
+                            const pp = new THREE.Mesh(new THREE.CylinderGeometry(0.028 * s, 0.028 * s, 0.01 * s, 8), pm);
+                            pp.position.set(pt[0] * s, 0.03 * s, pt[1] * s); g.add(pp);
+                        });
+                    }
+                } else if (type.indexOf('sushi') === 0) {
+                    const pl = new THREE.Mesh(new THREE.BoxGeometry(0.32 * s, 0.02 * s, 0.16 * s), new THREE.MeshStandardMaterial({ color: 0x1e1f22 })); g.add(pl);
+                    const fc = type === 'sushi_nigiri' || type === 'sushi_classic' ? 0xff7744 : type === 'sushi_phila' ? 0xfff3e0 : 0x55cc66;
+                    [-0.08, 0, 0.08].forEach(function (ox) {
+                        const nr = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * s, 0.04 * s, 0.05 * s, 10), new THREE.MeshStandardMaterial({ color: 0x1d3b28 }));
+                        const tp = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * s, 0.03 * s, 0.015 * s, 10), new THREE.MeshStandardMaterial({ color: fc }));
+                        nr.position.set(ox * s, 0.035 * s, 0); tp.position.set(ox * s, 0.062 * s, 0); g.add(nr, tp);
+                    });
+                } else if (type.indexOf('drink_') === 0 || type === 'espresso' || type === 'cappuccino' || type === 'latte' || type === 'ice_raf') {
+                    const cm = { drink_cola: 0x5c170f, drink_citrus: 0xffbb22, drink_berry: 0xd6297a, drink_matcha: 0x2ea84e, espresso: 0x2b170e, cappuccino: 0x9c6d44, latte: 0xc9a078, ice_raf: 0xd9c2a3 };
+                    const h = type === 'espresso' ? 0.12 : 0.21;
+                    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.075 * s, 0.056 * s, h * s, 12), new THREE.MeshStandardMaterial({ color: cm[type] || 0xff9922 }));
+                    cup.position.set(0, (h * 0.5) * s, 0); g.add(cup);
+                } else if (type.indexOf('burger') !== -1) {
+                    const bunB = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * s, 0.1 * s, 0.04 * s, 12), new THREE.MeshStandardMaterial({ color: 0xd49448 }));
+                    const pat = new THREE.Mesh(new THREE.CylinderGeometry(0.105 * s, 0.105 * s, 0.045 * s, 12), new THREE.MeshStandardMaterial({ color: 0x4a2614 })); pat.position.set(0, 0.04 * s, 0);
+                    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.18 * s, 0.015 * s, 0.18 * s), new THREE.MeshStandardMaterial({ color: 0xffcc22 })); ch.position.set(0, 0.068 * s, 0);
+                    const bunT = new THREE.Mesh(new THREE.SphereGeometry(0.11 * s, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xd99a4a })); bunT.position.set(0, 0.07 * s, 0);
+                    g.add(bunB, pat, ch, bunT);
+                } else if (type === 'fries' || type === 'nuggets' || type === 'onion_rings' || type === 'mozza_sticks') {
+                    const bx = new THREE.Mesh(new THREE.BoxGeometry(0.16 * s, 0.14 * s, 0.1 * s), new THREE.MeshStandardMaterial({ color: 0xd12626 })); bx.position.set(0, 0.07 * s, 0); g.add(bx);
+                    [-0.04, 0, 0.04].forEach(function (ox) {
+                        const fr = new THREE.Mesh(new THREE.BoxGeometry(0.025 * s, 0.12 * s, 0.025 * s), new THREE.MeshStandardMaterial({ color: 0xffcc33 }));
+                        fr.position.set(ox * s, 0.16 * s, 0); g.add(fr);
+                    });
+                } else if (type === 'steak' || type === 'grill_veg') {
+                    const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.13 * s, 0.02 * s, 14), new THREE.MeshStandardMaterial({ color: 0xf4f1ec }));
+                    const mt = new THREE.Mesh(new THREE.BoxGeometry(0.19 * s, 0.05 * s, 0.13 * s), new THREE.MeshStandardMaterial({ color: type === 'steak' ? 0x5c2614 : 0x4ca64c })); mt.position.set(0, 0.035 * s, 0);
+                    g.add(pl, mt);
+                } else if (type.indexOf('wok_') === 0 || type === 'fried_rice' || type === 'caesar' || type === 'greek_salad' || type === 'poke_salmon') {
+                    const col = type === 'caesar' || type === 'greek_salad' ? 0x4ca64c : type === 'poke_salmon' ? 0xff7744 : 0xe5b855;
+                    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * s, 0.09 * s, 0.09 * s, 14), new THREE.MeshStandardMaterial({ color: 0xf3eee6 })); bowl.position.set(0, 0.045 * s, 0);
+                    const soup = new THREE.Mesh(new THREE.CylinderGeometry(0.135 * s, 0.135 * s, 0.02 * s, 14), new THREE.MeshStandardMaterial({ color: col })); soup.position.set(0, 0.08 * s, 0);
+                    g.add(bowl, soup);
+                } else if (type === 'croissant' || type === 'cheesecake' || type === 'tiramisu' || type === 'muffin') {
+                    const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * s, 0.12 * s, 0.02 * s, 14), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+                    const ds = new THREE.Mesh(new THREE.BoxGeometry(0.16 * s, 0.06 * s, 0.14 * s), new THREE.MeshStandardMaterial({ color: type === 'tiramisu' ? 0x6b3e26 : 0xe0a24c })); ds.position.set(0, 0.04 * s, 0);
+                    g.add(pl, ds);
+                } else {
+                    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * s, 0.12 * s, 0.02 * s, 14), new THREE.MeshStandardMaterial({ color: type === 'dirty_plate' ? 0xc2b6a6 : 0xf4f4f4 }));
+                    g.add(p);
+                }
+                return g;
+            }
+
+            // ---------- Scene & Renderer ----------
+            const container = document.getElementById('game-container');
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x181310);
+            scene.fog = new THREE.FogExp2(0x181310, 0.013);
+
+            const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 180);
+            camera.rotation.order = 'YXZ';
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'default' });
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            renderer.shadowMap.enabled = false;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, app.quality === 'ultra' ? 1.5 : 1.15));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.domElement.addEventListener('webglcontextlost', function (e) { e.preventDefault(); app.showDebugError('WebGL контекст потерян.'); }, false);
+            container.innerHTML = ''; container.appendChild(renderer.domElement);
+
+            function safeResize() {
+                camera.aspect = (window.innerWidth || 360) / (window.innerHeight || 640);
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth || 360, window.innerHeight || 640);
+            }
+            window.addEventListener('resize', safeResize);
+
+            // ---------- Mobile-safe Dynamic Day/Night GLSL Sky Dome ----------
+            const skyUniforms = { uTime: { value: 0 }, uDay: { value: 0.25 } };
+            let skyDome;
+            try {
+                const skyMat = new THREE.ShaderMaterial({
+                    uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false, fog: false,
+                    vertexShader: 'varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+                    fragmentShader: 'precision mediump float; varying vec3 vPos; uniform float uTime; uniform float uDay; void main(){ float len = max(length(vPos), 0.001); vec3 d = vPos / len; float h = d.y; float dayAmt = smoothstep(0.05, 0.35, uDay) * (1.0 - smoothstep(0.68, 0.92, uDay)); float duskAmt = smoothstep(0.55, 0.78, uDay) * (1.0 - smoothstep(0.78, 0.98, uDay)); vec3 nightCol = mix(vec3(0.06, 0.05, 0.12), vec3(0.02, 0.02, 0.06), smoothstep(0.0, 0.7, h)); vec3 dayCol = mix(vec3(0.62, 0.78, 0.96), vec3(0.22, 0.48, 0.85), smoothstep(0.0, 0.7, h)); vec3 duskCol = mix(vec3(0.85, 0.38, 0.18), vec3(0.20, 0.12, 0.34), smoothstep(0.0, 0.55, h)); vec3 col = mix(nightCol, dayCol, dayAmt); col = mix(col, duskCol, duskAmt * 0.75); float st = fract(sin(dot(floor(d.xz * 80.0), vec2(12.9898, 78.233))) * 43758.5453); if (h > 0.18 && st > 0.986 && dayAmt < 0.3) { col += vec3(0.9) * (0.6 + 0.4 * sin(uTime * 3.0 + st * 40.0)) * (1.0 - dayAmt * 3.0); } gl_FragColor = vec4(col, 1.0); }'
+                });
+                skyDome = new THREE.Mesh(new THREE.SphereGeometry(95, 22, 14), skyMat);
+            } catch (e) {
+                skyDome = new THREE.Mesh(new THREE.SphereGeometry(95, 16, 12), new THREE.MeshBasicMaterial({ color: 0x181310, side: THREE.BackSide, fog: false }));
+            }
+            skyDome.renderOrder = -10; scene.add(skyDome);
+
+            const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfff0a0, fog: false }));
+            const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(1.5, 14, 14), new THREE.MeshBasicMaterial({ color: 0xeaf0ff, fog: false }));
+            scene.add(sunMesh, moonMesh);
+
+            const hemi = new THREE.HemisphereLight(0xfff1dc, 0x2c2018, 0.92);
+            const sunLight = new THREE.DirectionalLight(0xffe0aa, 0.95); sunLight.position.set(6, 10, 5);
+            scene.add(hemi, sunLight);
+
+            const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x2c1e15, roughness: 0.72 });
+            const woodMat = new THREE.MeshStandardMaterial({ map: makeParquetTex(), roughness: 0.55 });
+            const tileMat = new THREE.MeshStandardMaterial({ map: makeCheckerTex(), roughness: 0.25 });
+            const wallMat = new THREE.MeshStandardMaterial({ map: makeSubwayTileTex(), roughness: 0.4 });
+            const brickMat = new THREE.MeshStandardMaterial({ map: makeBrickTex(), roughness: 0.86 });
+            const steelMat = new THREE.MeshStandardMaterial({ map: makeSteelTex(), metalness: 0.78, roughness: 0.24 });
+            const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x3b4046, metalness: 0.72, roughness: 0.34 });
+
+            // ---------- Café Interior (NO fake side windows!) ----------
+            const kFloor = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 6.8), tileMat); kFloor.rotation.set(-Math.PI / 2, 0, 0); kFloor.position.set(0, 0, -3.4); scene.add(kFloor);
+            const dFloor = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 6.9), woodMat); dFloor.rotation.set(-Math.PI / 2, 0, 0); dFloor.position.set(0, 0, 3.45); scene.add(dFloor);
+            const ceil = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 13.8), new THREE.MeshStandardMaterial({ color: 0x241b15 })); ceil.rotation.set(Math.PI / 2, 0, 0); ceil.position.set(0, 3.75, 0); scene.add(ceil);
+
+            const backWall = new THREE.Mesh(new THREE.BoxGeometry(12.2, 3.75, 0.25), wallMat); backWall.position.set(0, 1.875, -6.5); scene.add(backWall);
+            const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.75, 13.5), wallMat); leftWall.position.set(-5.95, 1.875, 0.15); scene.add(leftWall);
+            const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.75, 13.5), wallMat); rightWall.position.set(5.95, 1.875, 0.15); scene.add(rightWall);
+            [-5.78, 5.78].forEach(function (wx) {
+                const w = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 6.6), darkWoodMat); w.position.set(wx, 0.525, 3.3); scene.add(w);
+            });
+
+            // Russian chalkboard menu on left dining wall
+            const chalk = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.32), new THREE.MeshBasicMaterial({ map: makeChalkboardTex() }));
+            chalk.position.set(-5.79, 2.05, 3.2); chalk.rotation.set(0, Math.PI / 2, 0); scene.add(chalk);
+
+            // Potted corner plants
+            [[-5.2, 5.9], [5.2, 5.9]].forEach(function (pp) {
+                const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.42, 10), new THREE.MeshStandardMaterial({ color: 0xa0522d })); pot.position.set(pp[0], 0.21, pp[1]); scene.add(pot);
+                const bush = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 8), new THREE.MeshStandardMaterial({ color: 0x2f7d32 })); bush.position.set(pp[0], 0.68, pp[1]); scene.add(bush);
+            });
+
+            // Hanging Edison lamps with gentle sway
+            const interiorLights = [], lampPivots = [];
+            [[-2.6, -3.2], [2.6, -3.2], [-2.8, 2.5], [2.8, 2.5], [0, 0.4]].forEach(function (lp, i) {
+                const pv = new THREE.Group(); pv.position.set(lp[0], 3.72, lp[1]); scene.add(pv);
+                const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.85, 6), darkWoodMat); cord.position.set(0, -0.42, 0); pv.add(cord);
+                const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe099 })); bulb.position.set(0, -0.9, 0); pv.add(bulb);
+                const pl = new THREE.PointLight(0xffbb66, 2.0, 8, 1.7); pl.position.set(0, -1.1, 0); pv.add(pl);
+                interiorLights.push(pl); lampPivots.push({ pv: pv, phase: i * 1.2 });
+            });
+
+            // Analog Wall Clock tracking the 6-minute game day
+            const clockGroup = new THREE.Group(); clockGroup.position.set(0, 3.0, -6.34); scene.add(clockGroup);
+            const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.04, 18), new THREE.MeshBasicMaterial({ color: 0xf4eee5 })); clockFace.rotation.set(Math.PI / 2, 0, 0); clockGroup.add(clockFace);
+            const clockMinHand = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.24, 0.02), new THREE.MeshBasicMaterial({ color: 0x111111 })); clockMinHand.position.set(0, 0, 0.03); clockGroup.add(clockMinHand);
+
+            // Fusebox Breaker Panel
+            const fuseBox = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.68, 0.14), darkSteelMat); fuseBox.position.set(-5.78, 1.55, -2.5); scene.add(fuseBox);
+            const fuseLed = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), new THREE.MeshBasicMaterial({ color: 0x33dd66 })); fuseLed.position.set(-5.68, 1.75, -2.5); scene.add(fuseLed);
+
+            // Cash Register Counter with sliding drawer
+            const partL = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.05, 0.36), darkWoodMat); partL.position.set(-3.85, 0.525, -0.2); scene.add(partL);
+            const partR = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.05, 0.36), darkWoodMat); partR.position.set(3.85, 0.525, -0.2); scene.add(partR);
+            const reg = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.38), darkSteelMat); reg.position.set(-2.35, 1.2, -0.2); scene.add(reg);
+            const regScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); regScreen.position.set(-2.35, 1.24, 0.0); scene.add(regScreen);
+            const regDrawer = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.32), steelMat); regDrawer.position.set(-2.35, 1.09, -0.18); scene.add(regDrawer);
+            const tipJar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.075, 0.18, 10), new THREE.MeshBasicMaterial({ color: 0xffe8a8, transparent: true, opacity: 0.45 })); tipJar.position.set(-1.92, 1.14, -0.18); scene.add(tipJar);
+            let drawerTimer = 0;
+
+            // Hinged Glass Front Door + Flip Sign + Swinging Brass Bell
+            const fgL = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 2.35), new THREE.MeshStandardMaterial({ color: 0xbadfff, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide })); fgL.position.set(-3.4, 2.0, 6.8); scene.add(fgL);
+            const fgR = fgL.clone(); fgR.position.set(3.4, 2.0, 6.8); scene.add(fgR);
+            const flL = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.85, 0.28), brickMat); flL.position.set(-3.4, 0.425, 6.8); scene.add(flL);
+            const flR = flL.clone(); flR.position.set(3.4, 0.425, 6.8); scene.add(flR);
+            const fTop = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.6, 0.28), brickMat); fTop.position.set(0, 3.45, 6.8); scene.add(fTop);
+
+            const bellPivot = new THREE.Group(); bellPivot.position.set(0, 2.55, 6.72); scene.add(bellPivot);
+            const bellMesh = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.14, 10), new THREE.MeshStandardMaterial({ color: 0xd9a84e, metalness: 0.9 })); bellMesh.position.set(0, -0.09, 0); bellPivot.add(bellMesh);
+
+            const doorPivot = new THREE.Group(); doorPivot.position.set(-0.82, 0, 6.8); scene.add(doorPivot);
+            const dFrame = new THREE.Mesh(new THREE.BoxGeometry(1.64, 2.4, 0.08), new THREE.MeshStandardMaterial({ color: 0xbde0ff, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide })); dFrame.position.set(0.82, 1.2, 0);
+            const dBar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0xd9a84e, metalness: 0.9 })); dBar.rotation.set(0, 0, Math.PI / 2); dBar.position.set(0.82, 1.05, -0.07);
+            const signMat = new THREE.MeshBasicMaterial({ map: makeBoardTex('ОТКРЫТО', '#144422', '#7dff9a', '#44ee77'), side: THREE.DoubleSide });
+            const flipSign = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.24), signMat); flipSign.position.set(0.82, 1.62, 0.06);
+            doorPivot.add(dFrame, dBar, flipSign);
+
+            function updateOpenSign() {
+                const old = signMat.map;
+                signMat.map = app.cafeOpen ? makeBoardTex('ОТКРЫТО', '#144422', '#7dff9a', '#44ee77') : makeBoardTex('ЗАКРЫТО', '#4c1414', '#ff9999', '#ff3333');
+                signMat.needsUpdate = true;
+                if (old) old.dispose();
+            }
+            let doorAngle = 0, bellSwing = 0;
+            function toggleDoor(forceOpen) {
+                const next = typeof forceOpen === 'boolean' ? forceOpen : !app.doorOpen;
+                if (next !== app.doorOpen) { app.doorOpen = next; bellSwing = 0.85; app.playSound('door_bell'); }
+            }
+
+            // ---------- Street, Storefronts, Delivery Scooter & "МОЙ ДОМ" ----------
+            const awning = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.14, 1.75), new THREE.MeshStandardMaterial({ color: 0x7b1e24 })); awning.position.set(0, 3.05, 7.75); awning.rotation.set(0.28, 0, 0); scene.add(awning);
+            const cafeSign = makeBoardMesh('БИСТРО ОГОНЁК', '#22100a', '#ffbe55', '#ff6600', 5.2, 0.9); cafeSign.position.set(0, 3.85, 7.05); scene.add(cafeSign);
+            const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(48, 0.14, 4.2), new THREE.MeshStandardMaterial({ color: 0x56565c })); sidewalk.position.set(0, -0.07, 9.0); scene.add(sidewalk);
+            const road = new THREE.Mesh(new THREE.PlaneGeometry(54, 9.0), new THREE.MeshStandardMaterial({ map: makeAsphaltTex(), roughness: 0.45 })); road.rotation.set(-Math.PI / 2, 0, 0); road.position.set(0, -0.09, 15.5); scene.add(road);
+            for (let zx = -2.0; zx <= 2.0; zx += 0.85) {
+                const st = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 4.0), new THREE.MeshBasicMaterial({ color: 0xe6e6dc })); st.rotation.set(-Math.PI / 2, 0, 0); st.position.set(zx, -0.082, 15.5); scene.add(st);
+            }
+            const oppWalk = new THREE.Mesh(new THREE.BoxGeometry(48, 0.14, 3.4), new THREE.MeshStandardMaterial({ color: 0x56565c })); oppWalk.position.set(0, -0.07, 21.6); scene.add(oppWalk);
+
+            const streetLamps = [];
+            [-6.5, -1.8, 4.8, 10.0].forEach(function (lx) {
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.2, 8), darkSteelMat); pole.position.set(lx, 2.1, 10.6); scene.add(pole);
+                const pl = new THREE.PointLight(0xffcf88, 2.0, 9, 1.5); pl.position.set(lx, 4.0, 10.6); scene.add(pl);
+                streetLamps.push(pl);
+            });
+
+            // Glowing Russian storefronts
+            [{ x: -10.5, z: 24.5, title: 'ПРОДУКТЫ 24', bg: '#0c3b2e', fg: '#7dff9a' }, { x: 10.5, z: 24.5, title: 'ПЕКАРНЯ', bg: '#4a2511', fg: '#ffe599' }].forEach(function (sf) {
+                const blk = new THREE.Mesh(new THREE.BoxGeometry(7.2, 5.2, 4.8), brickMat); blk.position.set(sf.x, 2.6, sf.z); scene.add(blk);
+                const sg = makeBoardMesh(sf.title, sf.bg, sf.fg, sf.fg, 3.8, 0.72); sg.position.set(sf.x, 3.5, sf.z - 2.45); sg.rotation.set(0, Math.PI, 0); scene.add(sg);
+            });
+
+            // Parked red delivery scooter
+            const scooter = new THREE.Group(); scooter.position.set(4.8, 0, 9.6); scooter.rotation.set(0, -0.4, 0); scene.add(scooter);
+            const scBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.35, 1.15), new THREE.MeshStandardMaterial({ color: 0xcc2222 })); scBody.position.set(0, 0.42, 0);
+            const scBox = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.42, 0.44), new THREE.MeshStandardMaterial({ color: 0xff9922 })); scBox.position.set(0, 0.76, -0.45);
+            scooter.add(scBody, scBox);
+
+            // "МОЙ ДОМ" bedroom across the crosswalk
+            const homeX = 0, homeZ = 25.2;
+            const homeFloor = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 6.2), woodMat); homeFloor.rotation.set(-Math.PI / 2, 0, 0); homeFloor.position.set(homeX, 0.01, homeZ); scene.add(homeFloor);
+            const hBack = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.2, 0.2), wallMat); hBack.position.set(homeX, 1.6, homeZ + 3.0); scene.add(hBack);
+            const hLeft = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.2, 6.2), wallMat); hLeft.position.set(homeX - 3.5, 1.6, homeZ); scene.add(hLeft);
+            const hRight = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.2, 6.2), wallMat); hRight.position.set(homeX + 3.5, 1.6, homeZ); scene.add(hRight);
+            const hCeil = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.2, 6.4), darkWoodMat); hCeil.position.set(homeX, 3.2, homeZ); scene.add(hCeil);
+            const hFrontL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 0.2), brickMat); hFrontL.position.set(homeX - 2.3, 1.6, homeZ - 3.0); scene.add(hFrontL);
+            const hFrontR = hFrontL.clone(); hFrontR.position.set(homeX + 2.3, 1.6, homeZ - 3.0); scene.add(hFrontR);
+            const homeSign = makeBoardMesh('МОЙ ДОМ', '#1b2b44', '#ffe599', '#38bdf8', 2.4, 0.56); homeSign.position.set(homeX, 2.75, homeZ - 3.16); homeSign.rotation.set(0, Math.PI, 0); scene.add(homeSign);
+            const homeLamp = new THREE.PointLight(0xffcb80, 2.4, 9, 1.5); homeLamp.position.set(homeX, 2.4, homeZ); scene.add(homeLamp);
+
+            const bedGroup = new THREE.Group(); bedGroup.position.set(homeX - 1.6, 0, homeZ + 1.2); scene.add(bedGroup);
+            const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.28, 2.3), darkWoodMat); bedFrame.position.set(0, 0.18, 0);
+            const headboard = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 0.14), darkWoodMat); headboard.position.set(0, 0.55, 1.1);
+            const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.22, 2.16), new THREE.MeshStandardMaterial({ color: 0xf4f0e8 })); mattress.position.set(0, 0.4, 0);
+            const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.16, 1.45), new THREE.MeshStandardMaterial({ color: 0x3b6ea5 })); blanket.position.set(0, 0.48, -0.32);
+            const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.14, 0.42), new THREE.MeshStandardMaterial({ color: 0xffffff })); p1.position.set(-0.42, 0.56, 0.72);
+            const p2 = p1.clone(); p2.position.set(0.42, 0.56, 0.72);
+            bedGroup.add(bedFrame, headboard, mattress, blanket, p1, p2);
+            const homeRug = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.9), new THREE.MeshStandardMaterial({ color: 0x8c3b3b })); homeRug.rotation.set(-Math.PI / 2, 0, 0); homeRug.position.set(homeX + 0.8, 0.02, homeZ + 0.5); scene.add(homeRug);
+            const wardrobe = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.1, 0.65), darkWoodMat); wardrobe.position.set(homeX + 2.4, 1.05, homeZ + 1.8); scene.add(wardrobe);
+
+            // Moving cars
+            const cars = [];
+            [0xcc3333, 0x3b7dd8, 0xe6b822].forEach(function (col, i) {
+                const car = new THREE.Group();
+                const ch = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.55, 1.1), new THREE.MeshStandardMaterial({ color: col })); ch.position.set(0, 0.45, 0);
+                const cab = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.48, 0.96), new THREE.MeshStandardMaterial({ color: col })); cab.position.set(-0.1, 0.92, 0);
+                const hL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.24), new THREE.MeshBasicMaterial({ color: 0xfff8cc })); hL.position.set(1.16, 0.45, 0.32);
+                const hR = hL.clone(); hR.position.set(1.16, 0.45, -0.32);
+                car.add(ch, cab, hL, hR);
+                const dir = i % 2 === 0 ? 1 : -1;
+                car.position.set(-16 + i * 14, -0.05, dir === 1 ? 13.7 : 17.3);
+                if (dir === -1) car.rotation.set(0, Math.PI, 0);
+                const cSh = makeShadowDisc(1.2); cSh.position.set(0, 0.02, 0); car.add(cSh);
+                scene.add(car); cars.push({ mesh: car, dir: dir, speed: 4.6 + i * 0.9 });
+            });
+
+            // ---------- Particle Puffs & Floating 3D Popups ----------
+            const puffs = [], popups = [];
+            function spawnPuff(pos, color, count, spread, rise) {
+                const n = Math.min(count || 5, app.quality === 'medium' ? 2 : 7);
+                for (let i = 0; i < n; i++) {
+                    const m = new THREE.Mesh(new THREE.SphereGeometry(0.06 + Math.random() * 0.05, 7, 7), new THREE.MeshBasicMaterial({ color: color || 0xffffff, transparent: true, opacity: 0.72, depthWrite: false }));
+                    m.position.set(pos.x + (Math.random() - 0.5) * (spread || 0.25), pos.y + (Math.random() - 0.5) * 0.1, pos.z + (Math.random() - 0.5) * (spread || 0.25));
+                    scene.add(m);
+                    puffs.push({ mesh: m, vx: (Math.random() - 0.5) * 0.4, vy: (rise || 0.8) + Math.random() * 0.45, vz: (Math.random() - 0.5) * 0.4, age: 0, life: 0.65 + Math.random() * 0.4 });
+                }
+            }
+            function spawnPopup3D(pos, text, colorHex) {
+                const c = document.createElement('canvas'); c.width = 384; c.height = 96;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = 'rgba(18,14,12,0.9)'; ctx.fillRect(8, 8, 368, 80);
+                ctx.lineWidth = 5; ctx.strokeStyle = colorHex || '#fbbf24'; ctx.strokeRect(8, 8, 368, 80);
+                ctx.fillStyle = colorHex || '#fde047'; ctx.font = '900 38px -apple-system, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 192, 50);
+                const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+                const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+                sp.scale.set(1.25, 0.31, 1); sp.position.set(pos.x, pos.y + 0.55, pos.z); scene.add(sp);
+                popups.push({ sprite: sp, tex: tex, age: 0, life: 1.4, vy: 0.72 });
+            }
+
+            // ---------- Ultra-Detailed Animated Kitchen Stations (NO floating bouncing icons!) ----------
+            const interactables = [];
+
+            // 1. Fridge
+            const fridge = new THREE.Group(); fridge.position.set(-4.35, 0, -5.5); scene.add(fridge);
+            const fBody = new THREE.Mesh(new THREE.BoxGeometry(1.42, 2.32, 0.96), steelMat); fBody.position.set(0, 1.16, -0.04); fridge.add(fBody);
+            const fGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 1.98), new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.0 })); fGlow.position.set(0, 1.16, 0.45); fridge.add(fGlow);
+            const fDoorPivot = new THREE.Group(); fDoorPivot.position.set(-0.68, 1.16, 0.46); fridge.add(fDoorPivot);
+            const fDoorPanel = new THREE.Mesh(new THREE.BoxGeometry(1.36, 2.22, 0.08), steelMat); fDoorPanel.position.set(0.68, 0, 0.04);
+            const fHandle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.07), darkSteelMat); fHandle.position.set(1.24, 0.05, 0.11);
+            fDoorPivot.add(fDoorPanel, fHandle);
+            const fSign = makeBoardMesh('+3°C ХОЛОД.', '#0d2233', '#7ceeff', '#38bdf8', 0.88, 0.2); fSign.position.set(0, 2.12, 0.49); fridge.add(fSign);
+            interactables.push({ type: 'fridge', pos: new THREE.Vector3(-4.35, 1.2, -4.9), label: 'Открыть холодильник (тесто)' });
+            let fridgeOpenTimer = 0, fridgeAngle = 0;
+
+            // 2. 4-Leg Stainless Prep Table
+            const prep = new THREE.Group(); prep.position.set(-2.3, 0, -5.5); scene.add(prep);
+            const pTop = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.08, 1.04), steelMat); pTop.position.set(0, 0.92, 0); prep.add(pTop);
+            const pShelf = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.03, 0.82), darkSteelMat); pShelf.position.set(0, 0.3, 0); prep.add(pShelf);
+            [[-0.72, -0.44], [0.72, -0.44], [-0.72, 0.44], [0.72, 0.44]].forEach(function (lg) {
+                const l = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.034, 0.92, 8), steelMat); l.position.set(lg[0], 0.46, lg[1]); prep.add(l);
+            });
+            const prepDough = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.05, 16), new THREE.MeshStandardMaterial({ color: 0xf4dfb4 })); prepDough.position.set(0, 0.985, 0.05); prepDough.visible = false; prep.add(prepDough);
+            const prepPin = new THREE.Group(); prepPin.position.set(0, 1.03, -0.22); prep.add(prepPin);
+            const pinCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.52, 12), new THREE.MeshStandardMaterial({ color: 0xc28a4f })); pinCyl.rotation.set(0, 0, Math.PI / 2); prepPin.add(pinCyl);
+            interactables.push({ type: 'prep', pos: new THREE.Vector3(-2.3, 1.0, -4.9), label: 'Раскатать тесто' });
+            let prepAnimTimer = 0;
+
+            // 3. Modern Square Steel Pizza Deck Oven + Integrated LED Progress Bar + Extractor Hood
+            const oven = new THREE.Group(); oven.position.set(-0.05, 0, -5.55); scene.add(oven);
+            const ovTop = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.07, 1.14), steelMat); ovTop.position.set(0, 0.86, 0); oven.add(ovTop);
+            [[-0.78, -0.48], [0.78, -0.48], [-0.78, 0.48], [0.78, 0.48]].forEach(function (lg) {
+                const l = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.86, 8), steelMat); l.position.set(lg[0], 0.43, lg[1]); oven.add(l);
+            });
+            const ovBody = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.84, 1.04), steelMat); ovBody.position.set(0, 1.31, -0.02); oven.add(ovBody);
+            const ovBezel = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.64, 0.06), darkSteelMat); ovBezel.position.set(-0.12, 1.31, 0.49); oven.add(ovBezel);
+            const ovCavity = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.52, 0.44), new THREE.MeshStandardMaterial({ map: makeStoneHearthTex(), color: 0x4b2f20 })); ovCavity.position.set(-0.12, 1.31, 0.28); oven.add(ovCavity);
+            const coilMat = new THREE.MeshBasicMaterial({ color: 0xff5a1f });
+            const coilTop = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.02, 8), coilMat); coilTop.rotation.set(0, 0, Math.PI / 2); coilTop.position.set(-0.12, 1.5, 0.42);
+            const coilBot = coilTop.clone(); coilBot.position.set(-0.12, 1.09, 0.42);
+            oven.add(coilTop, coilBot);
+            const ovPizzaMat = new THREE.MeshStandardMaterial({ color: 0xf2d3a0, roughness: 0.7 });
+            const ovPizza = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.26, 0.04, 16), ovPizzaMat); ovPizza.position.set(-0.12, 1.13, 0.34); ovPizza.visible = false; oven.add(ovPizza);
+            const ovLedCanvas = document.createElement('canvas'); ovLedCanvas.width = 192; ovLedCanvas.height = 96;
+            const ovLedTex = new THREE.CanvasTexture(ovLedCanvas); ovLedTex.colorSpace = THREE.SRGBColorSpace;
+            const ovPanel = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.62, 0.05), darkSteelMat); ovPanel.position.set(0.64, 1.31, 0.5); oven.add(ovPanel);
+            const ovReadout = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.14), new THREE.MeshBasicMaterial({ map: ovLedTex })); ovReadout.position.set(0.64, 1.48, 0.53); oven.add(ovReadout);
+            const ovLed = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); ovLed.position.set(0.64, 1.32, 0.53); oven.add(ovLed);
+            // Integrated thin horizontal progress LED bar directly on front trim
+            const ovBarBg = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.03), new THREE.MeshBasicMaterial({ color: 0x111111 })); ovBarBg.position.set(-0.12, 1.66, 0.53); oven.add(ovBarBg);
+            const ovBarFill = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.025), new THREE.MeshBasicMaterial({ color: 0xff9922 })); ovBarFill.position.set(-0.12, 1.66, 0.535); ovBarFill.scale.set(0.01, 1, 1); oven.add(ovBarFill);
+            // Overhead Extractor Hood
+            const hood = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.42, 1.28), steelMat); hood.position.set(0, 2.72, -0.05); oven.add(hood);
+            const flue = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.85, 10), darkSteelMat); flue.position.set(0, 3.3, -0.15); oven.add(flue);
+            // Hinged glass door
+            const ovenDoorPivot = new THREE.Group(); ovenDoorPivot.position.set(-0.12, 1.02, 0.52); oven.add(ovenDoorPivot);
+            const ovenGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.54), new THREE.MeshStandardMaterial({ color: 0xffc88a, emissive: 0xff5500, emissiveIntensity: 0.35, transparent: true, opacity: 0.42, side: THREE.DoubleSide })); ovenGlass.position.set(0, 0.27, 0);
+            const ovenBar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.04, 8), steelMat); ovenBar.rotation.set(0, 0, Math.PI / 2); ovenBar.position.set(0, 0.52, 0.05);
+            ovenDoorPivot.add(ovenGlass, ovenBar);
+            const ovLight = new THREE.PointLight(0xff7722, 0.7, 4.2, 1.8); ovLight.position.set(-0.12, 1.35, 0.78); oven.add(ovLight);
+            interactables.push({ type: 'oven', pos: new THREE.Vector3(-0.05, 1.1, -4.85), label: 'Современная стальная печь' });
+            let ovenDoorAngle = 0, ovenState = 'empty', ovenDish = 'pizza_marg', ovenTimer = 0, ovenMaxTime = 4.0;
+            function updateOvenLed(txt, col) {
+                const ctx = ovLedCanvas.getContext('2d');
+                ctx.fillStyle = '#0c0f14'; ctx.fillRect(0, 0, 192, 96);
+                ctx.fillStyle = col || '#38bdf8'; ctx.font = '900 34px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(txt, 96, 48); ovLedTex.needsUpdate = true;
+            }
+            updateOvenLed('380°C', '#38bdf8');
+
+            // 4. Sushi Station (animated Yanagiba knife)
+            const sushi = new THREE.Group(); sushi.position.set(2.2, 0, -5.5); scene.add(sushi);
+            const sBase = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.96, 1.0), darkWoodMat); sBase.position.set(0, 0.48, 0);
+            const sTop = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.05, 1.04), steelMat); sTop.position.set(0, 0.96, 0);
+            const sBoard = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.03, 0.46), new THREE.MeshStandardMaterial({ color: 0xd9b382 })); sBoard.position.set(-0.1, 0.995, 0.02);
+            const knifePivot = new THREE.Group(); knifePivot.position.set(0.32, 1.02, 0.02);
+            const blade = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.012, 0.08), steelMat); blade.position.set(-0.14, 0.04, 0); knifePivot.add(blade);
+            sushi.add(sBase, sTop, sBoard, knifePivot);
+            interactables.push({ type: 'sushi', pos: new THREE.Vector3(2.2, 1.0, -4.9), label: 'Суши-станция' });
+            let sushiAnimTimer = 0;
+
+            // 5. 4 Drink Fountain Dispensers
+            const barBase = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.96, 1.0), darkWoodMat); barBase.position.set(4.5, 0.48, -5.5); scene.add(barBase);
+            const barTop = new THREE.Mesh(new THREE.BoxGeometry(2.46, 0.05, 1.04), steelMat); barTop.position.set(4.5, 0.97, -5.5); scene.add(barTop);
+            const drinkStations = {};
+            [
+                { id: 'drink_cola', name: 'КОЛА', bg: '#5e1410', fg: '#ffd2cc', br: '#ff4444', liq: 0x5c170f, x: 3.66 },
+                { id: 'drink_citrus', name: 'ЦИТРУС', bg: '#664008', fg: '#ffefb0', br: '#ffbb22', liq: 0xffaa16, x: 4.22 },
+                { id: 'drink_berry', name: 'ЯГОДА', bg: '#58123a', fg: '#ffc4ea', br: '#ff44aa', liq: 0xd6297a, x: 4.78 },
+                { id: 'drink_matcha', name: 'МАТЧА', bg: '#124420', fg: '#c8ffd4', br: '#33dd66', liq: 0x2ea84e, x: 5.34 }
+            ].forEach(function (d) {
+                const st = new THREE.Group(); st.position.set(d.x, 1.0, -5.44); scene.add(st);
+                const tower = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.66, 0.22), darkSteelMat); tower.position.set(0, 0.33, -0.14);
+                const drip = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.03, 0.26), steelMat); drip.position.set(0, 0.015, 0.06);
+                const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.028, 0.09, 8), steelMat); nozzle.position.set(0, 0.44, 0.07);
+                const leverPivot = new THREE.Group(); leverPivot.position.set(0, 0.38, 0.1);
+                const lever = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.14, 0.02), new THREE.MeshBasicMaterial({ color: d.liq })); lever.position.set(0, -0.05, 0.02); leverPivot.add(lever);
+                const hdr = makeBoardMesh(d.name, d.bg, d.fg, d.br, 0.36, 0.12); hdr.position.set(0, 0.61, 0.08);
+                const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.38, 8), new THREE.MeshBasicMaterial({ color: d.liq })); stream.position.set(0, 0.22, 0.08); stream.visible = false;
+                const cupShell = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.054, 0.2, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32, side: THREE.DoubleSide })); cupShell.position.set(0, 0.12, 0.08); cupShell.visible = false;
+                const cupFill = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.05, 0.17, 10), new THREE.MeshBasicMaterial({ color: d.liq })); cupFill.position.set(0, 0.11, 0.08); cupFill.scale.set(1, 0.05, 1); cupFill.visible = false;
+                const lidStraw = new THREE.Group(); lidStraw.position.set(0, 0.22, 0.08); lidStraw.visible = false;
+                const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.076, 0.02, 10), new THREE.MeshBasicMaterial({ color: 0xf4f4f4 }));
+                const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.14, 6), new THREE.MeshBasicMaterial({ color: 0xffcc00 })); straw.position.set(0.015, 0.07, 0); straw.rotation.set(0, 0, -0.15); lidStraw.add(lid, straw);
+                st.add(tower, drip, nozzle, leverPivot, hdr, stream, cupShell, cupFill, lidStraw);
+                drinkStations[d.id] = { id: d.id, state: 'empty', progress: 0, stream: stream, leverPivot: leverPivot, cupShell: cupShell, cupFill: cupFill, lidStraw: lidStraw };
+                interactables.push({ type: 'drink', drinkId: d.id, pos: new THREE.Vector3(d.x, 1.15, -4.9), label: 'Налить: ' + app.getDishLabel(d.id) });
+            });
+
+            // 6. Sink, Trash Pedal Bin, Fusebox, Door & Bed
+            const sinkM = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.88, 1.12), steelMat); sinkM.position.set(-5.2, 0.44, -1.7); scene.add(sinkM);
+            const sinkStream = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.22, 8), new THREE.MeshBasicMaterial({ color: 0x99e6ff, transparent: true, opacity: 0.75 })); sinkStream.position.set(-5.25, 0.96, -1.7); sinkStream.visible = false; scene.add(sinkStream);
+            interactables.push({ type: 'sink', pos: new THREE.Vector3(-4.85, 0.9, -1.7), label: 'Мойка' });
+            let sinkAnimTimer = 0;
+
+            const trashM = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.22, 0.66, 14), darkSteelMat); trashM.position.set(-5.2, 0.33, -0.45); scene.add(trashM);
+            const trashLidPivot = new THREE.Group(); trashLidPivot.position.set(-5.2, 0.66, -0.71); scene.add(trashLidPivot);
+            const trashLid = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 14), steelMat); trashLid.position.set(0, 0.025, 0.26); trashLidPivot.add(trashLid);
+            interactables.push({ type: 'trash', pos: new THREE.Vector3(-4.85, 0.6, -0.45), label: 'Выбросить в мусор' });
+            let trashAnimTimer = 0, trashLidAngle = 0;
+
+            interactables.push({ type: 'fusebox', pos: new THREE.Vector3(-5.2, 1.4, -2.5), label: 'Электрощиток' });
+            interactables.push({ type: 'door', pos: new THREE.Vector3(0, 1.2, 6.7), label: 'Дверь / Табличка' });
+            interactables.push({ type: 'bed', pos: new THREE.Vector3(homeX - 1.4, 0.8, homeZ + 1.0), label: 'Спать до утра' });
+
+            // ---------- 6 Placeable Kitchen Slots & Animated Equipment ----------
+            const slotCoords = [
+                { id: 'slot_0', x: 5.05, z: -2.0 }, { id: 'slot_1', x: 5.05, z: -3.2 },
+                { id: 'slot_2', x: 5.05, z: -0.9 }, { id: 'slot_3', x: -3.4, z: -2.8 },
+                { id: 'slot_4', x: 0.4, z: -2.8 }, { id: 'slot_5', x: 2.4, z: -2.8 }
+            ];
+            const slotMeshes = {}, placedEquipMeshes = {}, customStationAnims = {};
+            slotCoords.forEach(function (sc) {
+                const frame = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.56, 4), new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+                frame.rotation.set(-Math.PI / 2, 0, Math.PI / 4); frame.position.set(sc.x, 0.03, sc.z); frame.visible = false; scene.add(frame);
+                slotMeshes[sc.id] = frame;
+                interactables.push({ type: 'place_slot', slotId: sc.id, pos: new THREE.Vector3(sc.x, 0.8, sc.z), label: 'Установить сюда' });
+            });
+
+            function buildEquipmentMesh(eqId) {
+                const g = new THREE.Group();
+                const bodyCol = { fryer: 0xb8c4cf, grill: 0x2f2f34, wok: 0x3a322e, pastry: 0xc89a66, coffee: 0x992a24, salad: 0x5aa36b }[eqId] || 0x888888;
+                const base = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.92, 0.86), new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.4, metalness: 0.55 })); base.position.set(0, 0.46, 0); g.add(base);
+                const animPart = new THREE.Group(); animPart.position.set(0, 0.96, 0); g.add(animPart);
+                if (eqId === 'fryer') { const basket = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.46), steelMat); basket.position.set(0, 0.04, 0); animPart.add(basket); }
+                else if (eqId === 'grill') { const grate = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.04, 0.52), new THREE.MeshBasicMaterial({ color: 0xff5a1f })); grate.position.set(0, 0.02, 0); animPart.add(grate); }
+                else if (eqId === 'wok') { const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.14, 0.16, 12), darkSteelMat); pan.position.set(0, 0.09, 0); animPart.add(pan); }
+                else if (eqId === 'pastry') { const dome = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe4b5, transparent: true, opacity: 0.65 })); dome.position.set(0, 0.02, 0); animPart.add(dome); }
+                else if (eqId === 'coffee') { const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.03, 0.22, 8), steelMat); nozzle.position.set(0, 0.26, 0.14); animPart.add(nozzle); }
+                else if (eqId === 'salad') { const lid = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.04, 0.46), new THREE.MeshBasicMaterial({ color: 0x86efac, transparent: true, opacity: 0.55 })); lid.position.set(0, 0.18, -0.1); animPart.add(lid); }
+                const eqObj = app.EQUIPMENT_LIST.find(function (e) { return e.id === eqId; });
+                const sg = makeBoardMesh(eqObj ? eqObj.name.toUpperCase() : eqId, '#181412', '#ffcf70', '#ff9922', 0.95, 0.2); sg.position.set(0, 1.24, 0); g.add(sg);
+                const sh = makeShadowDisc(0.66); sh.position.set(0, 0.01, 0); g.add(sh);
+                customStationAnims[eqId] = { animPart: animPart, pulse: 0 };
+                return g;
+            }
+            function rebuildInstalledEquipment() {
+                Object.keys(placedEquipMeshes).forEach(function (k) { scene.remove(placedEquipMeshes[k]); delete placedEquipMeshes[k]; });
+                Object.keys(customStationAnims).forEach(function (k) { delete customStationAnims[k]; });
+                Object.keys(app.installedEquip).forEach(function (eqId) {
+                    const sc = slotCoords.find(function (s) { return s.id === app.installedEquip[eqId]; });
+                    if (!sc) return;
+                    const m = buildEquipmentMesh(eqId); m.position.set(sc.x, 0, sc.z); scene.add(m); placedEquipMeshes[eqId] = m;
+                });
+                if (Object.keys(app.installedEquip).length >= 6) app.unlockAch('all_equip');
+            }
+            rebuildInstalledEquipment();
+
+            // ---------- Dining Tables with Carpentry Chairs & Flickering Candles ----------
+            const tables = [], candleFlames = [];
+            [
+                { x: -2.8, z: 2.5, out: false }, { x: 2.8, z: 2.5, out: false },
+                { x: -2.8, z: 4.9, out: false }, { x: 2.8, z: 4.9, out: false },
+                { x: -3.2, z: 8.6, out: true }, { x: 3.4, z: 8.6, out: true }
+            ].forEach(function (td, idx) {
+                const top = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.08, 16), td.out ? darkSteelMat : woodMat); top.position.set(td.x, 0.85, td.z); scene.add(top);
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.14, 0.85, 8), darkWoodMat); leg.position.set(td.x, 0.42, td.z); scene.add(leg);
+                const ch1 = createChair(td.out ? 0x2b6cb0 : 0x8f2d26); ch1.position.set(td.x, 0, td.z + 0.9); ch1.rotation.set(0, Math.PI, 0); scene.add(ch1);
+                const ch2 = createChair(td.out ? 0x2b6cb0 : 0x8f2d26); ch2.position.set(td.x, 0, td.z - 0.9); scene.add(ch2);
+                const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.1, 8), new THREE.MeshBasicMaterial({ color: 0xffe099 })); candle.position.set(td.x - 0.2, 0.93, td.z); scene.add(candle);
+                const flame = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.08, 6), new THREE.MeshBasicMaterial({ color: 0xffaa22 })); flame.position.set(td.x - 0.2, 1.01, td.z); scene.add(flame);
+                candleFlames.push({ mesh: flame, phase: idx * 1.4 });
+                if (td.out) {
+                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.3, 8), darkSteelMat); pole.position.set(td.x, 1.9, td.z); scene.add(pole);
+                    const umb = new THREE.Mesh(new THREE.ConeGeometry(1.35, 0.55, 8), new THREE.MeshStandardMaterial({ color: 0x9b2c2c })); umb.position.set(td.x, 2.85, td.z); scene.add(umb);
+                }
+
+                const guest = new THREE.Group();
+                const col = [0xd44b3e, 0x3b7dd8, 0x3ba864, 0xd89c2e, 0x9944cc, 0xdd6622][idx];
+                const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.68, 10), new THREE.MeshStandardMaterial({ color: col })); torso.position.set(0, 0.82, 0);
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), new THREE.MeshStandardMaterial({ color: 0xf1c29b })); head.position.set(0, 1.32, 0);
+                const armPivot = new THREE.Group(); armPivot.position.set(0.24, 1.04, 0);
+                const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.4, 8), new THREE.MeshStandardMaterial({ color: col })); arm.position.set(0, -0.15, 0); armPivot.add(arm);
+                const crown = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.16, 6), new THREE.MeshBasicMaterial({ color: 0xffd700 })); crown.position.set(0, 1.56, 0); crown.visible = false;
+                guest.add(torso, head, armPivot, crown); guest.position.set(td.x, 0, td.z + 0.9); guest.visible = false; scene.add(guest);
+
+                const plate = buildDish3D('dirty_plate', 1.0); plate.position.set(td.x + 0.08, 0.91, td.z); plate.visible = false; scene.add(plate);
+                const bCanvas = document.createElement('canvas'); bCanvas.width = 512; bCanvas.height = 128;
+                const bTex = new THREE.CanvasTexture(bCanvas); bTex.colorSpace = THREE.SRGBColorSpace;
+                const bSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: bTex, transparent: true, depthTest: false }));
+                bSprite.scale.set(1.5, 0.38, 1); bSprite.position.set(td.x, 2.05, td.z + 0.9); bSprite.visible = false; scene.add(bSprite);
+
+                const tObj = { idx: idx, type: 'table', outdoor: td.out, pos: new THREE.Vector3(td.x, 0.9, td.z), guest: guest, armPivot: armPivot, crown: crown, plate: plate, bCanvas: bCanvas, bTex: bTex, bSprite: bSprite, state: 'empty', order: '', patience: 1, vip: false };
+                tables.push(tObj); interactables.push(tObj);
+            });
+
+            function updateBubble(t) {
+                const ctx = t.bCanvas.getContext('2d'); ctx.clearRect(0, 0, 512, 128);
+                if (t.state === 'empty') return;
+                ctx.fillStyle = 'rgba(20,16,14,0.92)'; ctx.fillRect(10, 8, 492, 112);
+                ctx.lineWidth = 6; ctx.strokeStyle = t.state === 'dirty' ? '#38bdf8' : t.state === 'waiting_order' ? '#fde047' : '#ff9922'; ctx.strokeRect(10, 8, 492, 112);
+                ctx.fillStyle = '#fff'; ctx.font = '800 30px -apple-system, sans-serif'; ctx.textAlign = 'center';
+                const label = t.state === 'dirty' ? 'ГРЯЗНАЯ ТАРЕЛКА' : t.state === 'waiting_order' ? '! ПРИНЯТЬ ЗАКАЗ' : (app.getDishIcon(t.order) + ' ' + app.getDishLabel(t.order));
+                ctx.fillText(label, 256, 60);
+                if (t.state !== 'dirty') {
+                    ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(46, 86, 420, 14);
+                    ctx.fillStyle = t.patience > 0.35 ? '#33dd66' : '#ff3333'; ctx.fillRect(46, 86, 420 * Math.max(0, t.patience), 14);
+                }
+                t.bTex.needsUpdate = true;
+            }
+
+            let guestSpawnTimer = 2.0;
+            function spawnGuest() {
+                if (!app.cafeOpen || app.isNight) return;
+                const free = tables.filter(function (t) { return t.state === 'empty'; });
+                if (!free.length) return;
+                const t = free[Math.floor(Math.random() * free.length)];
+                const unlocked = app.getUnlockedDishes();
+                t.order = unlocked[Math.floor(Math.random() * unlocked.length)];
+                t.state = 'waiting_order'; t.patience = 1.0; t.vip = Math.random() < 0.14;
+                t.crown.visible = t.vip; t.plate.visible = false; t.guest.visible = true; t.bSprite.visible = true;
+                updateBubble(t); toggleDoor(true);
+            }
+
+            // ---------- 10 Interactive Events (Silent Robber has ZERO warnings!) ----------
+            let activeNPC = null, spillMesh = null, nextEventTimer = 18;
+            function clearNPC() { if (activeNPC) { scene.remove(activeNPC.group); activeNPC = null; } nextEventTimer = 20 + Math.random() * 14; }
+            function spawnEvent() {
+                if (activeNPC || app.isNight || !app.cafeOpen) return;
+                const pool = ['robber', 'beggar', 'rowdy', 'cat', 'blogger', 'investor', 'courier', 'spill', 'blackout'];
+                const kind = pool[Math.floor(Math.random() * pool.length)];
+                if (kind === 'spill') {
+                    if (spillMesh) return;
+                    spillMesh = new THREE.Mesh(new THREE.CircleGeometry(0.55, 16), new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.08, metalness: 0.35 }));
+                    spillMesh.rotation.set(-Math.PI / 2, 0, 0); spillMesh.position.set(0.6, 0.02, 2.2); scene.add(spillMesh);
+                    app.toast('Пролита лужа на полу! Уберите её.'); nextEventTimer = 20; return;
+                }
+                if (kind === 'blackout') {
+                    app.powerOut = true; fuseLed.material.color.setHex(0xff3333);
+                    app.playSound('zap'); app.toast('Сбой электричества! Включите щиток на стене кухни.'); nextEventTimer = 26; return;
+                }
+                const g = new THREE.Group();
+                const shirt = { robber: 0x18181b, beggar: 0x5c4f3d, rowdy: 0x991b1b, cat: 0xe68a2e, blogger: 0xec4899, investor: 0x1e293b, courier: 0xf59e0b }[kind] || 0x444444;
+                if (kind === 'cat') {
+                    const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.48), new THREE.MeshStandardMaterial({ color: shirt })); body.position.set(0, 0.22, 0);
+                    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshStandardMaterial({ color: shirt })); hd.position.set(0, 0.34, -0.22);
+                    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.32, 6), new THREE.MeshStandardMaterial({ color: shirt })); tail.position.set(0, 0.3, 0.26); tail.rotation.set(0.8, 0, 0);
+                    g.add(body, hd, tail);
+                } else {
+                    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.26, 0.76, 10), new THREE.MeshStandardMaterial({ color: shirt })); torso.position.set(0, 0.86, 0);
+                    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), new THREE.MeshStandardMaterial({ color: 0xf1c29b })); hd.position.set(0, 1.46, 0);
+                    g.add(torso, hd);
+                }
+                g.position.set(0, 0, 9.2); scene.add(g);
+                const target = kind === 'robber' ? new THREE.Vector3(-2.3, 0, 0.6) : kind === 'courier' ? new THREE.Vector3(0.5, 0, 8.2) : new THREE.Vector3(0.4, 0, 3.6);
+                activeNPC = { type: 'event_npc', kind: kind, group: g, pos: g.position, target: target, phase: 'entering', timer: kind === 'robber' ? 6.0 : 24.0 };
+                // ZERO warnings/sound alerts for silent robber!
+                if (kind !== 'robber') {
+                    toggleDoor(true);
+                    if (kind === 'cat') app.toast('В кафе зашёл рыжий кот! Погладьте его', 'success');
+                    else if (kind === 'blogger') app.toast('Фуд-блогер в зале!', 'gold');
+                    else if (kind === 'investor') app.toast('Таинственный инвестор хочет поговорить', 'gold');
+                    else if (kind === 'courier') app.toast('Курьер у входа с посылкой!', 'success');
+                    else if (kind === 'rowdy') app.toast('Буйный гость в зале!');
+                }
+            }
+
+            // ---------- Player & Viewmodel ----------
+            const playerPos = new THREE.Vector3(0, 1.62, -1.6);
+            const heldGroup = new THREE.Group(); heldGroup.position.set(0.32, -0.28, -0.56);
+            camera.add(heldGroup); scene.add(camera);
+            function updateHeld() {
+                while (heldGroup.children.length) heldGroup.remove(heldGroup.children[0]);
+                const h = app.getHeld(); if (h) heldGroup.add(buildDish3D(h, 0.9));
+            }
+
+            function getBestTarget() {
+                const lookDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+                const list = interactables.slice();
+                if (activeNPC) list.push(activeNPC);
+                if (spillMesh) list.push({ type: 'spill', pos: spillMesh.position, label: 'Вытереть лужу' });
+                let best = null, bestScore = Infinity;
+                list.forEach(function (item) {
+                    if (item.type === 'place_slot' && !app.placingEquip) return;
+                    const toI = new THREE.Vector3().subVectors(item.pos, playerPos);
+                    const d = toI.length(); if (d > 3.2) return;
+                    const sc = d - toI.normalize().dot(lookDir) * 1.45;
+                    if (sc < bestScore) { bestScore = sc; best = item; }
+                });
+                Object.keys(placedEquipMeshes).forEach(function (eqId) {
+                    const p = placedEquipMeshes[eqId].position;
+                    const toI = new THREE.Vector3().subVectors(p, playerPos);
+                    const d = toI.length(); if (d > 3.2) return;
+                    const sc = d - toI.normalize().dot(lookDir) * 1.45;
+                    if (sc < bestScore) { bestScore = sc; best = { type: 'custom_equip', eqId: eqId, pos: p, label: app.EQUIPMENT_LIST.find(function (e) { return e.id === eqId; }).name }; }
+                });
+                return best;
+            }
+            function getOrderedSet() {
+                const s = {}; tables.forEach(function (t) { if (t.state === 'waiting_food') s[t.order] = true; }); return s;
+            }
+
+            app.bridge = {
+                applyQuality: function (q) { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q === 'ultra' ? 1.5 : 1.15)); safeResize(); },
+                updateHeld: updateHeld,
+                setPlacementMode: function (eqId) {
+                    Object.keys(slotMeshes).forEach(function (sid) {
+                        slotMeshes[sid].visible = !!eqId && Object.values(app.installedEquip).indexOf(sid) === -1;
+                    });
+                },
+                startDay: function () {
+                    playerPos.set(0, 1.62, -1.6); app.yaw = 0; app.pitch = -0.04;
+                    app.cafeOpen = true; updateOpenSign(); ovenState = 'empty'; ovenTimer = 0;
+                    tables.forEach(function (t) { t.state = 'empty'; t.guest.visible = false; t.plate.visible = false; t.bSprite.visible = false; });
+                    clearNPC(); if (spillMesh) { scene.remove(spillMesh); spillMesh = null; }
+                    guestSpawnTimer = 1.5; updateHeld();
+                },
+                action: function () {
+                    if (!app.playing || app.paused) return;
+                    const t = getBestTarget(); if (!t) return app.toast('Подойдите ближе');
+                    const held = app.getHeld();
+
+                    if (t.type === 'place_slot' && app.placingEquip) {
+                        app.installedEquip[app.placingEquip] = t.slotId;
+                        app.stopPlacement(); rebuildInstalledEquipment(); app.unlockAch('first_equip');
+                        app.save(); app.playSound('cash'); app.toast('Оборудование установлено!', 'gold'); return;
+                    }
+                    if (t.type === 'custom_equip') {
+                        const eq = app.EQUIPMENT_LIST.find(function (e) { return e.id === t.eqId; });
+                        if (!eq) return;
+                        if (customStationAnims[t.eqId]) customStationAnims[t.eqId].pulse = 1.0;
+                        spawnPuff(new THREE.Vector3(t.pos.x, 1.15, t.pos.z), 0xffe4b5, 5, 0.3, 0.8);
+                        app.openDishPicker(eq.name, eq.dishes, getOrderedSet(), function (dishId) {
+                            if (!app.giveItem(dishId)) return app.toast('Поднос заполнен');
+                            app.playSound(t.eqId === 'fryer' || t.eqId === 'grill' ? 'sizzle' : 'cook');
+                            app.toast('Готово: ' + app.getDishLabel(dishId), 'success');
+                        });
+                        return;
+                    }
+                    if (t.type === 'bed') { if (!app.isNight) return app.toast('Ещё день! Спать можно после 22:00'); app.triggerSleep(); return; }
+                    if (t.type === 'fusebox') {
+                        if (!app.powerOut) return app.toast('Электричество в норме');
+                        app.powerOut = false; fuseLed.material.color.setHex(0x33dd66); app.playSound('cash'); app.toast('Свет восстановлен!', 'success'); return;
+                    }
+                    if (t.type === 'spill') {
+                        scene.remove(spillMesh); spillMesh = null; app.cash += 20; app.dayEarned += 20; app.dayEvents++;
+                        app.unlockAch('clean_freak'); app.playSound('scrub'); app.toast('Лужа вытерта! +20 ₽', 'success'); return;
+                    }
+                    if (t.type === 'event_npc') {
+                        app.dayEvents++;
+                        if (t.kind === 'robber') {
+                            app.cash += 45; app.dayEarned += 45; app.dayRobberStatus = 'Пойман!';
+                            app.unlockAch('hero'); app.playSound('cash'); app.toast('Вы прогнали грабителя! +45 ₽', 'gold'); clearNPC();
+                        } else if (t.kind === 'rowdy') { app.cash += 25; app.dayEarned += 25; app.playSound('cash'); app.toast('Буйный гость успокоен! +25 ₽', 'success'); clearNPC(); }
+                        else if (t.kind === 'cat') { app.catBuff = 45; app.unlockAch('cat_lover'); app.playSound('purr'); app.toast('Кот мурчит! Чаевые x1.5 на 45с', 'gold'); clearNPC(); }
+                        else if (t.kind === 'blogger') { app.cash += 150; app.dayEarned += 150; app.reputation = Math.min(5, app.reputation + 0.3); app.playSound('ach'); app.toast('Вирусный обзор! +150 ₽', 'gold'); clearNPC(); }
+                        else if (t.kind === 'courier') { app.cash += 60; app.dayEarned += 60; app.stock += 15; app.playSound('cash'); app.toast('Посылка получена! +60 ₽', 'success'); clearNPC(); }
+                        else if (t.kind === 'beggar') {
+                            app.openChoiceModal('🥺 Попрошайка', 'Поможете?', 'Гость просит немного еды или 20 ₽.', [
+                                { label: 'Дать 20 ₽ (+Репутация)', primary: true, onClick: function () { if (app.cash >= 20) { app.cash -= 20; app.reputation = Math.min(5, app.reputation + 0.2); app.unlockAch('kind_heart'); app.toast('Доброе дело!', 'success'); } clearNPC(); } },
+                                { label: 'Отказаться', onClick: function () { clearNPC(); } }
+                            ]);
+                        } else if (t.kind === 'investor') {
+                            app.openChoiceModal('💼 Инвестор', 'Выгодная сделка', 'Вложите деньги до утра или купите редкие специи.', [
+                                { label: 'Вложить 100 ₽ → 220 ₽ утром', primary: true, onClick: function () { if (app.cash >= 100) { app.cash -= 100; app.pendingInvest += 220; app.save(); app.toast('Утром получите +220 ₽!', 'gold'); } else app.toast('Не хватает 100 ₽'); clearNPC(); } },
+                                { label: 'Специи 50 ₽ (скорость x1.45)', onClick: function () { if (app.cash >= 50) { app.cash -= 50; app.spiceBuff = 120; app.toast('Готовка x1.45!', 'success'); } clearNPC(); } },
+                                { label: 'Отказаться', onClick: function () { clearNPC(); } }
+                            ]);
+                        }
+                        app.syncHud(); return;
+                    }
+                    if (t.type === 'door') {
+                        if (app.isNight && app.cafeOpen) { app.cafeOpen = false; updateOpenSign(); app.playSound('ui'); app.toast('Кафе ЗАКРЫТО! Идите через дорогу домой спать.', 'gold'); }
+                        else toggleDoor();
+                        app.syncHud(); return;
+                    }
+                    if (t.type === 'fridge') {
+                        if (!app.giveItem('dough')) return app.toast('Поднос заполнен');
+                        fridgeOpenTimer = 1.25; spawnPuff(new THREE.Vector3(-4.35, 1.35, -4.75), 0xdff6ff, 6, 0.35, 0.55);
+                        app.playSound('pickup'); app.toast('Тесто взято → стол раскатки', 'success');
+                    } else if (t.type === 'prep') {
+                        if (held !== 'dough') return app.toast('Возьмите тесто в холодильнике');
+                        prepAnimTimer = Math.max(0.6, 1.35 / app.getPrepSpeedMult());
+                        spawnPuff(new THREE.Vector3(-2.3, 1.05, -5.3), 0xf8f3e6, 7, 0.35, 0.65);
+                        app.openDishPicker('Какую пиццу раскатать?', ['pizza_marg', 'pizza_pepp', 'pizza_4cheese'], getOrderedSet(), function (id) {
+                            app.setHeld('raw_' + id); app.playSound('cook'); app.toast('Раскатано → в печь!', 'success');
+                        });
+                    } else if (t.type === 'oven') {
+                        if (ovenState === 'empty') {
+                            if (held.indexOf('raw_pizza_') !== 0) return app.toast('Нужна раскатанная пицца');
+                            ovenDish = held.replace('raw_', ''); app.setHeld(''); ovenState = 'baking';
+                            ovenMaxTime = Math.max(1.5, 4.0 / app.getCookSpeedMult()); ovenTimer = ovenMaxTime;
+                            spawnPuff(new THREE.Vector3(-0.05, 1.35, -4.9), 0xffaa66, 5, 0.25, 0.7);
+                            app.playSound('pickup'); app.toast('Печётся в стальной печи...', 'success');
+                        } else if (ovenState === 'ready') {
+                            if (!app.giveItem(ovenDish)) return app.toast('Поднос заполнен');
+                            ovenState = 'empty'; app.unlockAch('pizza_pro'); app.playSound('pickup'); app.toast('Горячая пицца в руках!', 'success');
+                        }
+                    } else if (t.type === 'sushi') {
+                        app.openDishPicker('Суши-станция', ['sushi_classic', 'sushi_phila', 'sushi_cali', 'sushi_nigiri'], getOrderedSet(), function (id) {
+                            if (!app.giveItem(id)) return app.toast('Поднос заполнен');
+                            sushiAnimTimer = 0.9; spawnPuff(new THREE.Vector3(2.2, 1.08, -5.3), 0xe8f5e9, 4, 0.2, 0.55);
+                            app.unlockAch('sushi_pro'); app.playSound('chop'); app.toast(app.getDishLabel(id) + ' готов!', 'success');
+                        });
+                    } else if (t.type === 'drink') {
+                        const ds = drinkStations[t.drinkId];
+                        if (ds.state === 'empty') { ds.state = 'pouring'; ds.progress = 0; ds.stream.visible = true; app.playSound('pour'); }
+                        else if (ds.state === 'ready') {
+                            if (!app.giveItem(t.drinkId)) return app.toast('Поднос заполнен');
+                            ds.state = 'empty'; ds.stream.visible = false; ds.cupShell.visible = false; ds.cupFill.visible = false; ds.lidStraw.visible = false;
+                            app.unlockAch('drink_pro'); app.playSound('pickup');
+                        }
+                    } else if (t.type === 'sink') {
+                        if (held !== 'dirty_plate') return app.toast('Принесите грязную тарелку');
+                        app.setHeld(''); app.cash += 15; app.dayEarned += 15; sinkAnimTimer = 1.15;
+                        app.unlockAch('clean_freak'); spawnPuff(new THREE.Vector3(-5.2, 0.95, -1.7), 0xb8f2ff, 6, 0.25, 0.85);
+                        spawnPopup3D(new THREE.Vector3(-5.2, 1.1, -1.7), '+15 ₽ ЧИСТО!', '#4ade80');
+                        app.playSound('scrub'); app.toast('Тарелка вымыта! +15 ₽', 'success');
+                    } else if (t.type === 'trash') {
+                        if (held) { app.setHeld(''); trashAnimTimer = 0.9; app.playSound('ui'); spawnPuff(new THREE.Vector3(-5.2, 0.72, -0.45), 0x888888, 4, 0.2, 0.6); app.toast('Выброшено'); }
+                    } else if (t.type === 'table') {
+                        if (t.state === 'dirty') {
+                            if (!app.giveItem('dirty_plate')) return app.toast('Поднос заполнен');
+                            t.state = 'empty'; t.plate.visible = false; t.bSprite.visible = false; app.playSound('pickup');
+                        } else if (t.state === 'waiting_order') {
+                            t.state = 'waiting_food'; t.patience = 1.0; t.armPivot.rotation.set(0, 0, 0);
+                            updateBubble(t); spawnPopup3D(new THREE.Vector3(t.pos.x, 1.4, t.pos.z), 'ЗАКАЗ ПРИНЯТ!', '#38bdf8');
+                            app.playSound('ui'); app.toast('Принято: ' + app.getDishLabel(t.order), 'success');
+                        } else if (t.state === 'waiting_food') {
+                            if (app.consumeItemFromAnySlot(t.order)) {
+                                const dish = app.DISHES[t.order]; const base = dish ? dish.price : 60;
+                                const tip = Math.round(base * 0.25 * app.getTipMult() * (t.vip ? 2.5 : 1));
+                                app.cash += base + tip; app.dayEarned += base; app.dayTips += tip;
+                                app.dayServed++; app.totalServed++; app.reputation = Math.min(5, app.reputation + 0.05);
+                                t.state = 'dirty'; t.guest.visible = false; t.plate.visible = true; drawerTimer = 0.75; updateBubble(t);
+                                app.unlockAch('first_order'); if (app.totalServed >= 10) app.unlockAch('ten_orders');
+                                spawnPopup3D(new THREE.Vector3(t.pos.x, 1.35, t.pos.z), '+' + (base + tip) + ' ₽' + (t.vip ? ' VIP' : ''), '#fde047');
+                                app.playSound('cash'); app.toast('+' + base + ' ₽ (чай +' + tip + ' ₽)', 'gold'); app.save();
+                            } else app.toast('Гость ждёт: ' + app.getDishLabel(t.order));
+                        }
+                    }
+                    app.syncHud();
+                }
+            };
+
+            // ---------- Animation Loop ----------
+            let lastTime = performance.now(), orbit = 0, bob = 0, firstFrame = false, ticketTick = 0, tSec = 0;
+            function loop(now) {
+                requestAnimationFrame(loop);
+                const dt = Math.min((now - lastTime) / 1000, 0.08);
+                lastTime = now; tSec += dt; skyUniforms.uTime.value = tSec;
+
+                doorAngle += ((app.doorOpen ? -1.45 : 0) - doorAngle) * Math.min(1, dt * 8);
+                doorPivot.rotation.set(0, doorAngle, 0);
+                if (bellSwing > 0.01) { bellSwing *= Math.pow(0.25, dt); bellPivot.rotation.z = Math.sin(tSec * 22) * bellSwing; }
+
+                if (drawerTimer > 0) drawerTimer = Math.max(0, drawerTimer - dt);
+                regDrawer.position.z = -0.18 + (drawerTimer > 0 ? 0.16 : 0);
+
+                lampPivots.forEach(function (lp) { lp.pv.rotation.z = Math.sin(tSec * 1.1 + lp.phase) * 0.025; });
+                cars.forEach(function (c) { c.mesh.position.x += c.dir * c.speed * dt; if (c.dir === 1 && c.mesh.position.x > 26) c.mesh.position.x = -26; if (c.dir === -1 && c.mesh.position.x < -26) c.mesh.position.x = 26; });
+
+                const dayFrac = app.isNight ? 0.95 : (app.dayTimeSec / app.dayDuration);
+                skyUniforms.uDay.value = dayFrac;
+                const sunAng = dayFrac * Math.PI;
+                sunMesh.position.set(Math.cos(sunAng) * 42, Math.sin(sunAng) * 38, 46); sunMesh.visible = !app.isNight;
+                moonMesh.position.set(16, 22, 46); moonMesh.visible = dayFrac > 0.65;
+                sunLight.intensity = app.isNight ? 0.18 : 0.95;
+                interiorLights.forEach(function (pl) { pl.intensity = app.powerOut ? 0.45 : app.cafeOpen ? 2.1 : 0.9; });
+                streetLamps.forEach(function (pl) { pl.intensity = dayFrac > 0.58 ? 2.6 : 0.25; });
+                clockMinHand.rotation.z = -dayFrac * Math.PI * 14;
+
+                if (!app.playing) {
+                    orbit += dt * 0.14;
+                    camera.position.set(Math.sin(orbit) * 2.5, 2.05, -0.2 + Math.cos(orbit) * 1.9);
+                    camera.lookAt(0, 1.2, -4.2);
+                    renderer.render(scene, camera);
+                    if (!firstFrame) { firstFrame = true; hidePill(); }
+                    return;
+                }
+
+                if (!app.paused) {
+                    if (!app.isNight) {
+                        app.dayTimeSec += dt;
+                        if (app.dayTimeSec >= app.dayDuration) { app.isNight = true; app.playSound('night'); app.toast('22:00 — Закройте кафе и идите домой спать!', 'gold'); }
+                    }
+                    if (app.catBuff > 0) app.catBuff = Math.max(0, app.catBuff - dt);
+                    if (app.spiceBuff > 0) app.spiceBuff = Math.max(0, app.spiceBuff - dt);
+
+                    if (app.cafeOpen && !app.isNight) {
+                        guestSpawnTimer -= dt;
+                        const activeCount = tables.filter(function (t) { return t.state !== 'empty'; }).length;
+                        if (guestSpawnTimer <= 0 || (activeCount === 0 && guestSpawnTimer < 2)) {
+                            spawnGuest(); guestSpawnTimer = activeCount === 0 ? 3.0 : Math.max(5.0, 11.0 - app.reputation);
+                        }
+                    }
+
+                    if (!activeNPC) { nextEventTimer -= dt; if (nextEventTimer <= 0) spawnEvent(); }
+                    else {
+                        const npc = activeNPC;
+                        if (npc.phase === 'entering') {
+                            const toT = new THREE.Vector3().subVectors(npc.target, npc.pos);
+                            if (toT.length() < 0.25) npc.phase = 'active';
+                            else { toT.normalize(); npc.pos.addScaledVector(toT, dt * 2.1); }
+                        } else if (npc.phase === 'active') {
+                            npc.timer -= dt;
+                            if (npc.timer <= 0) {
+                                if (npc.kind === 'robber') {
+                                    const stolen = Math.min(app.cash, 60 + Math.floor(Math.random() * 60));
+                                    app.cash -= stolen; app.dayRobberStatus = '-' + stolen + ' ₽'; app.save(); app.toast('Кассу обокрали! -' + stolen + ' ₽');
+                                }
+                                clearNPC();
+                            }
+                        }
+                    }
+
+                    // Oven animation + integrated front LED bar
+                    const ovTarget = (ovenState === 'empty' || ovenState === 'ready') ? 0.65 : 0.0;
+                    ovenDoorAngle += (ovTarget - ovenDoorAngle) * Math.min(1, dt * 7);
+                    ovenDoorPivot.rotation.set(ovenDoorAngle, 0, 0);
+                    if (ovenState === 'baking') {
+                        ovenTimer -= dt; ovPizza.visible = true;
+                        const prog = Math.min(1, Math.max(0, 1 - ovenTimer / ovenMaxTime));
+                        ovBarFill.scale.set(Math.max(0.01, prog), 1, 1);
+                        ovBarFill.material.color.setHex(0xff9922);
+                        ovPizzaMat.color.setRGB(0.95 - prog * 0.16, 0.82 - prog * 0.33, 0.63 - prog * 0.43);
+                        ovLight.intensity = 0.9 + Math.sin(tSec * 14) * 0.35; ovLed.material.color.setHex(0xff7722);
+                        updateOvenLed(Math.max(0, ovenTimer).toFixed(1) + 'с', '#ff9922');
+                        if (ovenTimer <= 0) { ovenState = 'ready'; app.playSound('oven_bell'); updateOvenLed('ГОТОВО', '#4ade80'); ovBarFill.material.color.setHex(0x4ade80); app.toast('Пицца готова!', 'success'); }
+                    } else if (ovenState === 'ready') {
+                        ovPizza.visible = true; ovPizzaMat.color.setHex(0xd97b28); ovLight.intensity = 1.35; ovLed.material.color.setHex(0x4ade80); ovBarFill.scale.set(1, 1, 1);
+                        if (Math.random() < dt * 2.0) spawnPuff(new THREE.Vector3(-0.05, 1.55, -4.95), 0xffe8cc, 1, 0.25, 0.65);
+                    } else {
+                        ovPizza.visible = false; ovLight.intensity = 0.45 + Math.sin(tSec * 4) * 0.08; ovLed.material.color.setHex(0x38bdf8); ovBarFill.scale.set(0.01, 1, 1);
+                    }
+
+                    // Fridge, Prep, Sushi, Sink, Trash animations
+                    if (fridgeOpenTimer > 0) fridgeOpenTimer = Math.max(0, fridgeOpenTimer - dt);
+                    fridgeAngle += ((fridgeOpenTimer > 0 ? -1.45 : 0) - fridgeAngle) * Math.min(1, dt * 8);
+                    fDoorPivot.rotation.set(0, fridgeAngle, 0); fGlow.material.opacity = Math.min(0.65, Math.abs(fridgeAngle) * 0.45);
+
+                    if (prepAnimTimer > 0) {
+                        prepAnimTimer = Math.max(0, prepAnimTimer - dt); prepDough.visible = true;
+                        const pProg = 1 - prepAnimTimer / 1.35;
+                        prepPin.position.set(Math.sin(tSec * 22) * 0.24, 1.02, 0.05 + Math.cos(tSec * 14) * 0.08);
+                        prepPin.rotation.set(tSec * 18, 0, 0);
+                        prepDough.scale.set(1 + pProg * 0.45, Math.max(0.45, 1 - pProg * 0.4), 1 + pProg * 0.45);
+                    } else { prepDough.visible = false; prepPin.position.set(0, 1.03, -0.22); prepPin.rotation.set(0, 0, 0); }
+
+                    if (sushiAnimTimer > 0) { sushiAnimTimer = Math.max(0, sushiAnimTimer - dt); knifePivot.rotation.set(0, 0, -Math.abs(Math.sin(tSec * 24)) * 0.65); }
+                    else knifePivot.rotation.set(0, 0, 0);
+
+                    if (sinkAnimTimer > 0) { sinkAnimTimer = Math.max(0, sinkAnimTimer - dt); sinkStream.visible = true; } else sinkStream.visible = false;
+                    if (trashAnimTimer > 0) trashAnimTimer = Math.max(0, trashAnimTimer - dt);
+                    trashLidAngle += ((trashAnimTimer > 0 ? -1.05 : 0) - trashLidAngle) * Math.min(1, dt * 10);
+                    trashLidPivot.rotation.set(trashLidAngle, 0, 0);
+
+                    Object.keys(drinkStations).forEach(function (k) {
+                        const ds = drinkStations[k];
+                        if (ds.state === 'pouring') {
+                            ds.progress += dt * app.getCookSpeedMult() * 0.8;
+                            ds.stream.visible = true; ds.cupShell.visible = true; ds.cupFill.visible = true;
+                            ds.cupFill.scale.set(1, Math.max(0.08, ds.progress), 1); ds.leverPivot.rotation.set(0.55, 0, 0);
+                            if (ds.progress >= 1) { ds.state = 'ready'; ds.stream.visible = false; ds.lidStraw.visible = true; app.playSound('oven_bell'); app.toast(app.getDishLabel(ds.id) + ' готов!', 'success'); }
+                        } else ds.leverPivot.rotation.set(0, 0, 0);
+                    });
+
+                    Object.keys(customStationAnims).forEach(function (eqId) {
+                        const ca = customStationAnims[eqId];
+                        if (ca.pulse > 0) ca.pulse = Math.max(0, ca.pulse - dt * 1.6);
+                        if (eqId === 'fryer') ca.animPart.position.y = 0.96 + ca.pulse * 0.28 + Math.sin(tSec * 3) * 0.015;
+                        else if (eqId === 'wok') ca.animPart.rotation.set(Math.sin(tSec * 12) * ca.pulse * 0.24, 0, Math.cos(tSec * 10) * ca.pulse * 0.16);
+                        else if (eqId === 'pastry') ca.animPart.rotation.y += dt * (0.6 + ca.pulse * 5);
+                        else if (eqId === 'salad') ca.animPart.rotation.x = -ca.pulse * 0.7;
+                        else ca.animPart.position.y = 0.96 + Math.sin(tSec * 2.5) * 0.01;
+                    });
+
+                    candleFlames.forEach(function (cf) {
+                        const s = 0.85 + Math.sin(tSec * 13 + cf.phase) * 0.22;
+                        cf.mesh.scale.set(s, 0.8 + Math.cos(tSec * 17 + cf.phase) * 0.3, s);
+                    });
+
+                    tables.forEach(function (t, i) {
+                        if (t.state === 'waiting_order') t.armPivot.rotation.set(0, 0, Math.PI * 0.7 + Math.sin(tSec * 6 + i) * 0.2);
+                        if (t.guest.visible) t.guest.position.y = Math.sin(tSec * 2.2 + i) * 0.015;
+                        if (t.state === 'waiting_order' || t.state === 'waiting_food') {
+                            t.patience -= dt * (0.0052 / app.getPatienceMult());
+                            if (t.patience <= 0) { t.state = 'empty'; t.guest.visible = false; t.bSprite.visible = false; app.toast('Гость ушёл'); }
+                        }
+                    });
+
+                    for (let i = puffs.length - 1; i >= 0; i--) {
+                        const pf = puffs[i]; pf.age += dt;
+                        if (pf.age >= pf.life) { scene.remove(pf.mesh); pf.mesh.material.dispose(); puffs.splice(i, 1); continue; }
+                        pf.mesh.position.x += pf.vx * dt; pf.mesh.position.y += pf.vy * dt; pf.mesh.position.z += pf.vz * dt;
+                        const k = 1 - pf.age / pf.life; pf.mesh.scale.setScalar(0.6 + (1 - k) * 1.4); pf.mesh.material.opacity = k * 0.65;
+                    }
+                    for (let j = popups.length - 1; j >= 0; j--) {
+                        const pp = popups[j]; pp.age += dt;
+                        if (pp.age >= pp.life) { scene.remove(pp.sprite); pp.sprite.material.map.dispose(); pp.sprite.material.dispose(); popups.splice(j, 1); continue; }
+                        pp.sprite.position.y += pp.vy * dt; pp.sprite.material.opacity = Math.min(1, (1 - pp.age / pp.life) * 1.4);
+                    }
+
+                    // Player movement
+                    let ix = app.joyX, iy = app.joyY;
+                    if (app.keys.KeyW || app.keys.ArrowUp) iy = -1;
+                    if (app.keys.KeyS || app.keys.ArrowDown) iy = 1;
+                    if (app.keys.KeyA || app.keys.ArrowLeft) ix = -1;
+                    if (app.keys.KeyD || app.keys.ArrowRight) ix = 1;
+                    const sprint = Math.hypot(app.joyX, app.joyY) > 0.78 || !!(app.keys.ShiftLeft || app.keys.ShiftRight);
+                    const spd = (3.3 + (app.upgrades.speed - 1) * 0.5) * (sprint ? 1.48 : 1) * dt;
+                    const fwd = new THREE.Vector3(-Math.sin(app.yaw), 0, -Math.cos(app.yaw));
+                    const rgt = new THREE.Vector3(Math.cos(app.yaw), 0, -Math.sin(app.yaw));
+                    const nx = playerPos.x + (fwd.x * -iy + rgt.x * ix) * spd;
+                    const nz = playerPos.z + (fwd.z * -iy + rgt.z * ix) * spd;
+                    let blocked = false;
+                    if (Math.abs(playerPos.z - 6.8) < 0.35 && Math.abs(nz - 6.8) < 0.35 && (Math.abs(nx) > 0.75 || !app.doorOpen)) blocked = true;
+                    playerPos.x = Math.max(-5.3, Math.min(5.3, nx));
+                    if (!blocked) playerPos.z = Math.max(-4.5, Math.min(homeZ + 2.4, nz));
+                    if (Math.hypot(ix, iy) > 0.08) bob += dt * (sprint ? 13 : 8);
+                    camera.position.set(playerPos.x, playerPos.y + Math.sin(bob) * 0.025, playerPos.z);
+                    camera.rotation.set(app.pitch, app.yaw, 0);
+
+                    const best = getBestTarget();
+                    const pb = document.getElementById('prompt-box'), pt = document.getElementById('prompt-text'), ab = document.getElementById('btn-action'), ch = document.getElementById('crosshair');
+                    if (best) {
+                        let msg = best.label, bl = 'ДЕЙСТВИЕ';
+                        if (best.type === 'table') {
+                            if (best.state === 'waiting_order') { msg = 'Столик ' + (best.idx + 1) + ': принять заказ'; bl = 'ПРИНЯТЬ'; }
+                            else if (best.state === 'waiting_food') { msg = 'Подать: ' + app.getDishLabel(best.order); bl = 'ПОДАТЬ'; }
+                            else if (best.state === 'dirty') { msg = 'Убрать тарелку'; bl = 'УБРАТЬ'; }
+                        } else if (best.type === 'event_npc') {
+                            if (best.kind === 'robber') { msg = 'Вор у кассы!'; bl = 'ПРОГНАТЬ'; }
+                            else if (best.kind === 'cat') { msg = 'Рыжий кот'; bl = 'ПОГЛАДИТЬ'; }
+                            else { msg = 'Поговорить / Помочь'; bl = 'ОТВЕТИТЬ'; }
+                        } else if (best.type === 'bed') { msg = app.isNight ? 'Спать до утра' : 'Спать можно с 22:00'; bl = 'СПАТЬ'; }
+                        else if (best.type === 'door') { msg = app.isNight && app.cafeOpen ? 'Закрыть кафе' : 'Дверь'; bl = app.isNight && app.cafeOpen ? 'ЗАКРЫТЬ' : 'ДВЕРЬ'; }
+                        pt.textContent = msg; pb.classList.remove('hidden'); ch.classList.add('active'); ab.textContent = bl;
+                    } else { pb.classList.add('hidden'); ch.classList.remove('active'); ab.textContent = 'ДЕЙСТВИЕ'; }
+
+                    ticketTick += dt;
+                    if (ticketTick > 0.25) {
+                        ticketTick = 0;
+                        const wrap = document.getElementById('order-tickets'); wrap.innerHTML = '';
+                        const accLbl = document.getElementById('accepted-label');
+                        let hasAccepted = false;
+                        tables.forEach(function (t) {
+                            if (t.state === 'waiting_order' || t.state === 'waiting_food' || t.state === 'dirty') updateBubble(t);
+                            if (t.state === 'waiting_food') {
+                                hasAccepted = true;
+                                const d = document.createElement('div'); d.className = 'ticket';
+                                d.innerHTML = 'Ст.' + (t.idx + 1) + ' ' + app.getDishIcon(t.order) + ' ' + app.getDishLabel(t.order) + '<div class="ticket-sub">' + app.getDishHint(t.order) + '</div><div class="ticket-bar"><div class="ticket-fill" style="width:' + Math.round(t.patience * 100) + '%"></div></div>';
+                                wrap.appendChild(d);
+                            }
+                        });
+                        accLbl.classList.toggle('hidden', !hasAccepted);
+                        app.syncHud();
+                    }
+                }
+
+                renderer.render(scene, camera);
+                if (!firstFrame) { firstFrame = true; hidePill(); }
+            }
+            requestAnimationFrame(loop);
+        }
+
+        boot3DEngine().catch(function (err) {
+            const lp = document.getElementById('loading-pill'); if (lp) lp.classList.add('hidden');
+            if (window.KR3D && window.KR3D.showDebugError) window.KR3D.showDebugError('Ошибка 3D: ' + (err && err.message ? err.message : err));
+        });
+    </script>
+</body>
+</html>
