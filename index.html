@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -6,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#1a1714">
+    <meta name="theme-color" content="#181310">
     <title>Kitchen Rush 3D — Режиссёрская версия</title>
     <style>
         * {
@@ -23,18 +24,18 @@
             height: 100%;
             height: 100dvh;
             overflow: hidden;
-            background: #1a1714;
+            background: radial-gradient(circle at 50% 25%, #2a2018 0%, #14100d 82%);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             color: #fff;
             touch-action: none;
             position: fixed;
+            inset: 0;
         }
         #game-container {
             width: 100%;
             height: 100%;
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
             z-index: 1;
         }
         canvas {
@@ -42,172 +43,361 @@
             height: 100% !important;
             display: block;
         }
+        #loading-pill {
+            position: absolute;
+            bottom: calc(18px + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(24, 19, 16, 0.94);
+            border: 1px solid rgba(255, 153, 34, 0.55);
+            color: #ffcf8c;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            z-index: 95;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+        }
+        .spinner {
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255, 153, 34, 0.3);
+            border-top-color: #ff9922;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        #sleep-fade {
+            position: fixed;
+            inset: 0;
+            background: #08060a;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 900;
+            transition: opacity 0.65s ease;
+        }
+        #sleep-fade.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
         .overlay {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             z-index: 100;
-            background: rgba(18, 15, 13, 0.72);
+            background: rgba(16, 12, 10, 0.64);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
-            padding-top: calc(16px + env(safe-area-inset-top));
-            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+            pointer-events: auto;
         }
         .hidden {
             display: none !important;
         }
         .modal {
-            background: rgba(28, 24, 21, 0.88);
-            border: 1px solid rgba(255, 140, 0, 0.25);
-            border-radius: 28px;
-            padding: 26px 22px;
+            background: rgba(28, 22, 19, 0.94);
+            border: 1px solid rgba(255, 140, 0, 0.36);
+            border-radius: 26px;
+            padding: 20px 18px;
             width: 100%;
-            max-width: 390px;
+            max-width: 420px;
             text-align: center;
-            box-shadow: 0 16px 40px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.1);
+            box-shadow: 0 22px 55px rgba(0,0,0,0.74), inset 0 1px 1px rgba(255,255,255,0.14);
             max-height: 90dvh;
             overflow-y: auto;
+            pointer-events: auto;
         }
         .badge {
             display: inline-block;
-            background: rgba(255, 140, 0, 0.12);
-            border: 1px solid rgba(255, 140, 0, 0.35);
-            color: #ffaa44;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            padding: 6px 14px;
+            background: rgba(255, 140, 0, 0.14);
+            border: 1px solid rgba(255, 140, 0, 0.44);
+            color: #ffb454;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+            padding: 5px 13px;
             border-radius: 20px;
             text-transform: uppercase;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
         }
         h1 {
-            font-size: 28px;
+            font-size: 25px;
             font-weight: 900;
-            margin-bottom: 10px;
-            background: linear-gradient(135deg, #fff 30%, #ff8c00 100%);
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #fff 24%, #ff8c00 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
+        }
+        h2 {
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #fff;
         }
         .desc {
-            font-size: 13px;
-            color: #b0a59a;
-            line-height: 1.45;
-            margin-bottom: 20px;
+            font-size: 12px;
+            color: #c2b6a8;
+            line-height: 1.42;
+            margin-bottom: 14px;
         }
         .btn {
             width: 100%;
-            padding: 15px;
-            border-radius: 18px;
-            font-size: 15px;
+            padding: 13px 14px;
+            border-radius: 16px;
+            font-size: 13.5px;
             font-weight: 800;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             border: none;
             cursor: pointer;
-            transition: transform 0.1s, opacity 0.15s;
-            margin-bottom: 10px;
+            transition: transform 0.1s ease, filter 0.15s ease;
+            margin-bottom: 8px;
             text-transform: uppercase;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            box-shadow: 0 5px 14px rgba(0,0,0,0.32);
             touch-action: manipulation;
+            pointer-events: auto;
         }
         .btn:active {
             transform: scale(0.97);
+            filter: brightness(1.08);
         }
         .btn-primary {
             background: linear-gradient(135deg, #ff9922, #e05500);
             color: #fff;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+            box-shadow: 0 7px 20px rgba(224, 85, 0, 0.42);
         }
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #eee;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f4eee8;
+        }
+        .btn-emerald {
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            color: #fff;
         }
         .row-2 {
             display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
+            gap: 8px;
+            margin-bottom: 8px;
         }
         .row-2 .btn {
             margin-bottom: 0;
             flex: 1;
-            font-size: 13px;
-            padding: 13px;
+            font-size: 11.5px;
+            padding: 11px 6px;
+        }
+        .tabs-row {
+            display: flex;
+            gap: 5px;
+            background: rgba(0,0,0,0.32);
+            padding: 4px;
+            border-radius: 13px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px 4px;
+            border-radius: 9px;
+            border: none;
+            background: transparent;
+            color: #b5a99c;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ff9922, #e05500);
+            color: #fff;
+        }
+        .quality-row {
+            display: flex;
+            gap: 6px;
+            background: rgba(0,0,0,0.28);
+            padding: 5px;
+            border-radius: 14px;
+            margin-top: 4px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .q-chip {
+            flex: 1;
+            padding: 7px 6px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: #b5a99c;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .q-chip.active {
+            background: linear-gradient(135deg, #ff9922, #e05500);
+            color: #fff;
         }
         .subtext {
-            font-size: 11px;
-            color: #7d7265;
-            margin-top: 10px;
+            font-size: 10px;
+            color: #8f8274;
+            margin-top: 4px;
+            line-height: 1.38;
         }
-        /* HUD */
+        #menu-top-controls {
+            position: absolute;
+            top: calc(12px + env(safe-area-inset-top));
+            right: 12px;
+            display: flex;
+            gap: 8px;
+            z-index: 160;
+        }
+        .circle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(24, 19, 16, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 140, 0, 0.38);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            pointer-events: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.38);
+            touch-action: manipulation;
+            cursor: pointer;
+        }
+        .circle-btn:active {
+            transform: scale(0.92);
+        }
         #hud {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             pointer-events: none;
             z-index: 50;
-            padding: calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)) 16px;
+            padding: calc(10px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom)) 10px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+        }
+        .hud-top-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 100%;
         }
         .hud-top {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            pointer-events: auto;
+            gap: 8px;
         }
         .hud-card {
-            background: rgba(24, 20, 18, 0.72);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 140, 0, 0.2);
-            border-radius: 14px;
-            padding: 8px 12px;
-            font-size: 11px;
+            background: rgba(22, 17, 15, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 140, 0, 0.34);
+            border-radius: 15px;
+            padding: 7px 11px;
+            font-size: 10.5px;
             font-weight: 700;
             color: #fff;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+            pointer-events: auto;
+            line-height: 1.42;
+            transform-origin: top left;
         }
-        .hud-card div { margin-bottom: 2px; }
-        .hud-card div:last-child { margin-bottom: 0; }
-        .val { color: #ff9922; }
-        .hud-controls { display: flex; gap: 8px; }
-        .circle-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(24, 20, 18, 0.75);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 140, 0, 0.3);
-            color: #fff;
+        .val { color: #ff9d2e; }
+        .hud-controls {
+            display: flex;
+            gap: 6px;
+            pointer-events: auto;
+            transform-origin: top right;
+        }
+        #objective-banner {
+            background: rgba(18, 28, 42, 0.92);
+            border: 1px solid rgba(96, 165, 250, 0.58);
+            color: #dbeafe;
+            border-radius: 12px;
+            padding: 6px 11px;
+            font-size: 11px;
+            font-weight: 700;
+            max-width: 320px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+        }
+        #placement-banner {
+            background: rgba(10, 48, 26, 0.94);
+            border: 1px solid #34d399;
+            color: #d1fae5;
+            border-radius: 12px;
+            padding: 7px 11px;
+            font-size: 11px;
+            font-weight: 800;
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 15px;
+            justify-content: space-between;
+            gap: 8px;
             pointer-events: auto;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            touch-action: manipulation;
+            max-width: 320px;
         }
-        .circle-btn:active { background: rgba(255, 140, 0, 0.35); }
-        #btn-menu-fs {
-            position: absolute;
-            top: calc(14px + env(safe-area-inset-top));
-            right: 16px;
-            z-index: 150;
+        #accepted-label {
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            color: #ffb454;
+            text-transform: uppercase;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+            margin-bottom: -3px;
+        }
+        #order-tickets {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            pointer-events: none;
+            max-width: 92vw;
+        }
+        .ticket {
+            background: rgba(22, 17, 15, 0.92);
+            border: 1px solid rgba(255, 153, 34, 0.52);
+            border-radius: 10px;
+            padding: 5px 8px;
+            font-size: 9.8px;
+            font-weight: 800;
+            min-width: 90px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.42);
+        }
+        .ticket-sub {
+            font-size: 8.5px;
+            color: #c2b6a8;
+            font-weight: 600;
+        }
+        .ticket-bar {
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.16);
+            border-radius: 2px;
+            margin-top: 3px;
+            overflow: hidden;
+        }
+        .ticket-fill {
+            height: 100%;
+            background: #33dd66;
         }
         .hud-bottom {
             display: flex;
@@ -220,295 +410,215 @@
             width: 112px;
             height: 112px;
             position: relative;
-            background: rgba(24, 20, 18, 0.45);
-            border: 2px solid rgba(255, 255, 255, 0.22);
+            background: rgba(24, 19, 16, 0.46);
+            border: 2px solid rgba(255, 255, 255, 0.24);
             border-radius: 50%;
             pointer-events: auto;
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             touch-action: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        #joystick-zone.sprinting {
+            border-color: #ff9922;
+            box-shadow: 0 0 22px rgba(255, 140, 0, 0.7), inset 0 0 12px rgba(255, 140, 0, 0.28);
         }
         #joystick-knob {
             width: 44px;
             height: 44px;
-            background: radial-gradient(circle, #ffffff 0%, #d4d4d4 100%);
+            background: radial-gradient(circle at 35% 35%, #ffffff 0%, #cfc7be 100%);
             border-radius: 50%;
             position: absolute;
-            top: 32px;
-            left: 32px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            top: 50%;
+            left: 50%;
+            margin-top: -22px;
+            margin-left: -22px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
             pointer-events: none;
+        }
+        .right-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            pointer-events: none;
+        }
+        #tray-slots {
+            display: flex;
+            gap: 5px;
+            pointer-events: auto;
+            transform-origin: bottom right;
+        }
+        .tray-slot {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: rgba(24, 19, 16, 0.84);
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            touch-action: manipulation;
+            position: relative;
+        }
+        .tray-slot.active {
+            border-color: #ff9922;
+            background: rgba(255, 140, 0, 0.26);
+            box-shadow: 0 0 14px rgba(255, 140, 0, 0.5);
+        }
+        .tray-slot span.slot-num {
+            position: absolute;
+            top: 2px;
+            left: 5px;
+            font-size: 8px;
+            font-weight: 900;
+            color: rgba(255,255,255,0.55);
         }
         #btn-action {
             width: 92px;
             height: 92px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #ff8c00, #d34200);
-            border: 2px solid rgba(255, 255, 255, 0.32);
+            background: linear-gradient(135deg, #ff9622, #d34200);
+            border: 2px solid rgba(255, 255, 255, 0.35);
             color: #fff;
             font-weight: 900;
-            font-size: 12px;
-            letter-spacing: 0.5px;
+            font-size: 11px;
+            letter-spacing: 0.3px;
             display: flex;
             align-items: center;
             justify-content: center;
+            text-align: center;
+            padding: 6px;
             pointer-events: auto;
-            box-shadow: 0 6px 16px rgba(220, 60, 0, 0.45);
-            touch-action: none;
+            box-shadow: 0 8px 20px rgba(220, 60, 0, 0.5);
+            touch-action: manipulation;
+            cursor: pointer;
+            text-transform: uppercase;
+            line-height: 1.15;
         }
         #btn-action:active {
             transform: scale(0.92);
-            background: linear-gradient(135deg, #e65c00, #b32d00);
         }
+        #dish-picker {
+            position: absolute;
+            bottom: calc(126px + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 16, 14, 0.95);
+            border: 1px solid rgba(255, 153, 34, 0.55);
+            border-radius: 18px;
+            padding: 8px 10px;
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 95vw;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+            pointer-events: auto;
+        }
+        .dp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #ffcf8c;
+            padding: 0 4px;
+        }
+        .dp-close {
+            background: rgba(255,255,255,0.12);
+            border: none;
+            color: #fff;
+            border-radius: 8px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .dp-list {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+        .dp-card {
+            min-width: 96px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 12px;
+            padding: 7px 6px;
+            text-align: center;
+            cursor: pointer;
+            color: #fff;
+            touch-action: manipulation;
+        }
+        .dp-card.ordered {
+            border-color: #fbbf24;
+            background: rgba(251, 191, 36, 0.18);
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+        }
+        .dp-card .dp-icon { font-size: 20px; }
+        .dp-card .dp-name { font-size: 9.5px; font-weight: 800; margin-top: 2px; line-height: 1.15; }
+        .dp-card .dp-tag { font-size: 8px; font-weight: 900; color: #fde047; margin-top: 2px; }
         #crosshair {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 8px;
-            height: 8px;
-            border: 2px solid rgba(255, 255, 255, 0.85);
+            width: 9px;
+            height: 9px;
+            border: 2px solid rgba(255, 255, 255, 0.9);
             border-radius: 50%;
             transform: translate(-50%, -50%);
             pointer-events: none;
             z-index: 40;
-            box-shadow: 0 0 4px rgba(0,0,0,0.7);
+            box-shadow: 0 0 6px rgba(0,0,0,0.85);
+            transition: transform 0.12s ease, border-color 0.12s ease;
+        }
+        #crosshair.active {
+            transform: translate(-50%, -50%) scale(1.45);
+            border-color: #ffaa33;
         }
         #prompt-box {
             position: absolute;
             top: calc(50% + 22px);
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(18, 15, 13, 0.82);
-            border: 1px solid rgba(255, 153, 34, 0.45);
-            color: #ffdd99;
+            background: rgba(18, 14, 12, 0.92);
+            border: 1px solid rgba(255, 153, 34, 0.55);
+            color: #ffe2a8;
             padding: 6px 14px;
             border-radius: 14px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             z-index: 45;
             pointer-events: none;
             white-space: nowrap;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+            text-align: center;
         }
         #toast {
             position: absolute;
-            top: calc(68px + env(safe-area-inset-top));
+            top: calc(74px + env(safe-area-inset-top));
             left: 50%;
-            transform: translateX(-50%) translateY(-20px);
-            background: rgba(220, 40, 20, 0.92);
-            border: 1px solid rgba(255, 60, 40, 0.4);
+            transform: translateX(-50%) translateY(-18px);
+            background: rgba(205, 42, 22, 0.95);
+            border: 1px solid rgba(255, 90, 70, 0.45);
             color: #fff;
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-size: 12px;
+            padding: 9px 15px;
+            border-radius: 14px;
+            font-size: 11.5px;
             font-weight: 700;
             z-index: 10000;
             opacity: 0;
-            transition: all 0.25s ease;
+            transition: all 0.22s ease;
             pointer-events: none;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.45);
             text-align: center;
             max-width: 90%;
         }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        #toast.success { background: rgba(20, 150, 40, 0.92); border-color: rgba(50, 200, 70, 0.4); }
-        .shop-item, .ach-item {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 14px;
-            padding: 12px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-        .shop-item h3, .ach-item h3 { font-size: 13px; margin-bottom: 2px; }
-        .shop-item p, .ach-item p { font-size: 11px; color: #b0a59a; }
-        .shop-btn {
-            background: linear-gradient(135deg, #ff9922, #e05500);
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 12px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-        .shop-btn:disabled { opacity: 0.45; }
-    </style>
-</head>
-<body>
-
-    <div id="game-container"></div>
-    <div id="crosshair" class="hidden"></div>
-    <div id="prompt-box" class="hidden"></div>
-    <button class="circle-btn" id="btn-menu-fs" title="Полный экран">⛶</button>
-
-    <!-- TOAST -->
-    <div id="toast">Готово</div>
-
-    <!-- HUD -->
-    <div id="hud" class="hidden">
-        <div class="hud-top">
-            <div class="hud-card" id="hud-stats">
-                <div>ГЛАВА <span id="val-chapter" class="val">1</span> <span id="val-progress">0/5</span></div>
-                <div>МОНЕТЫ <span id="val-cash" class="val">0 ₽</span></div>
-                <div>ВРЕМЯ <span id="val-timer" class="val">03:00</span></div>
-                <div style="font-size: 10px; color: #ccc;">В РУКАХ: <span id="val-held" style="color: #ffaa44;">ПУСТО</span></div>
-            </div>
-            <div class="hud-controls">
-                <button class="circle-btn" id="btn-sound-toggle">🎵</button>
-                <button class="circle-btn" id="btn-pause">⏸</button>
-                <button class="circle-btn" id="btn-fs">⛶</button>
-            </div>
-        </div>
-        <div class="hud-bottom">
-            <div id="joystick-zone">
-                <div id="joystick-knob"></div>
-            </div>
-            <button id="btn-action">ДЕЙСТВИЕ</button>
-        </div>
-    </div>
-
-    <!-- START MENU -->
-    <div class="overlay" id="menu-overlay">
-        <div class="modal">
-            <div class="badge">Режиссёрская версия • 3D</div>
-            <h1>KITCHEN RUSH 3D</h1>
-            <p class="desc">Уютное бистро с физикой: дровяная печь, суши-станция, бар напитков и зал на 4 столика.</p>
-            <button class="btn btn-primary" id="btn-campaign">НАЧАТЬ КАМПАНИЮ</button>
-            <button class="btn btn-secondary" id="btn-endless">БЕСКОНЕЧНАЯ СМЕНА</button>
-            <div class="row-2">
-                <button class="btn btn-secondary" id="btn-shop-open">МАГАЗИН (0 ₽)</button>
-                <button class="btn btn-secondary" id="btn-achievements-open">🏆 0/10</button>
-            </div>
-            <div class="subtext">Телефон: джойстик + свайп обзора + «ДЕЙСТВИЕ»</div>
-        </div>
-    </div>
-
-    <!-- CHAPTER MODAL -->
-    <div class="overlay hidden" id="chapter-overlay">
-        <div class="modal">
-            <div class="badge" id="ch-badge">Глава 1 / 5</div>
-            <h2 id="ch-title" style="font-size: 21px; margin-bottom: 8px;">Первый вечер</h2>
-            <p class="desc" id="ch-desc">Холодильник → Стол раскатки → Печь → Подача гостю.</p>
-            <div class="row-2" style="background: rgba(0,0,0,0.25); padding: 12px; border-radius: 12px; margin-bottom: 16px;">
-                <div style="flex:1;">Гостей: <strong id="ch-guests" style="color: #ff9922;">5</strong></div>
-                <div style="flex:1;">Время: <strong id="ch-time" style="color: #ff9922;">03:00</strong></div>
-            </div>
-            <button class="btn btn-primary" id="btn-start-shift">ВЫЙТИ НА СМЕНУ</button>
-            <button class="btn btn-secondary" id="btn-chapter-back">НАЗАД</button>
-        </div>
-    </div>
-
-    <!-- PAUSE MODAL -->
-    <div class="overlay hidden" id="pause-overlay">
-        <div class="modal">
-            <h2 style="margin-bottom: 8px;">Пауза</h2>
-            <p class="desc">Смена приостановлена</p>
-            <button class="btn btn-primary" id="btn-resume">ПРОДОЛЖИТЬ</button>
-            <button class="btn btn-secondary" id="btn-restart">НАЧАТЬ ЗАНОВО</button>
-            <button class="btn btn-secondary" id="btn-quit">В ГЛАВНОЕ МЕНЮ</button>
-        </div>
-    </div>
-
-    <!-- GAME OVER / RESULTS -->
-    <div class="overlay hidden" id="result-overlay">
-        <div class="modal">
-            <div class="badge" id="res-badge">Смена завершена</div>
-            <h2 id="res-title" style="font-size: 22px; margin-bottom: 10px;">Успех!</h2>
-            <p class="desc" id="res-text">Вы обслужили всех гостей.</p>
-            <button class="btn btn-primary" id="btn-res-next">ДАЛЕЕ</button>
-            <button class="btn btn-secondary" id="btn-res-menu">В МЕНЮ</button>
-        </div>
-    </div>
-
-    <!-- SHOP MODAL -->
-    <div class="overlay hidden" id="shop-overlay">
-        <div class="modal">
-            <h2 style="font-size: 20px; margin-bottom: 8px;">Магазин улучшений</h2>
-            <div style="font-size: 14px; color: #ff9922; font-weight: 700; margin-bottom: 14px;">Баланс: <span id="shop-cash">0</span> ₽</div>
-            <div id="shop-items" style="text-align: left;"></div>
-            <button class="btn btn-secondary" id="btn-shop-close" style="margin-top: 10px;">ЗАКРЫТЬ</button>
-        </div>
-    </div>
-
-    <!-- ACHIEVEMENTS MODAL -->
-    <div class="overlay hidden" id="ach-overlay">
-        <div class="modal">
-            <h2 style="font-size: 20px; margin-bottom: 12px;">Достижения (🏆 <span id="ach-count">0</span>/10)</h2>
-            <div id="ach-list" style="text-align: left; max-height: 45dvh; overflow-y: auto; margin-bottom: 14px;"></div>
-            <button class="btn btn-secondary" id="btn-ach-close">ЗАКРЫТЬ</button>
-        </div>
-    </div>
-
-    <script type="module">
-        import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
-
-        // ---------- ДАННЫЕ КАМПАНИИ, МАГАЗИНА И ДОСТИЖЕНИЙ ----------
-        const CHAPTERS = [
-            { title: 'Первый вечер', desc: 'Холодильник → Стол раскатки → Печь → Столик гостя.', guests: 5, time: 180 },
-            { title: 'Суши-мастер', desc: 'Добавляются суши из суши-бокса. Успевай между печью и залом.', guests: 7, time: 195 },
-            { title: 'Час пик', desc: 'Гости заказывают пиццу, суши и прохладительные напитки.', guests: 9, time: 210 },
-            { title: 'Вечерняя терраса', desc: 'Темп растёт! Используй улучшения скорости и печи.', guests: 11, time: 220 },
-            { title: 'Шеф-повар года', desc: 'Финальный экзамен: 14 гостей до закрытия бистро.', guests: 14, time: 240 }
-        ];
-
-        const SHOP_LIST = [
-            { id: 'speed', name: 'Кроссовки шефа', desc: 'Скорость ходьбы по кухне и залу', basePrice: 120, max: 4 },
-            { id: 'oven', name: 'Турбо-печь', desc: 'Пицца печётся быстрее', basePrice: 150, max: 4 },
-            { id: 'sushi', name: 'Острый нож', desc: 'Мгновенная нарезка суши', basePrice: 130, max: 4 },
-            { id: 'tips', name: 'Улыбка официанта', desc: '+25% к чаевым за заказ', basePrice: 180, max: 4 }
-        ];
-
-        const ACHIEVEMENTS = [
-            { id: 'first_order', name: 'Первый заказ', desc: 'Подайте первое блюдо гостю' },
-            { id: 'five_orders', name: 'Набирая обороты', desc: 'Обслужите 5 гостей за всё время' },
-            { id: 'pizza_pro', name: 'Пиццайоло', desc: 'Испеките пиццу в печи' },
-            { id: 'sushi_pro', name: 'Суши-сенсей', desc: 'Приготовьте роллы' },
-            { id: 'drink_pro', name: 'Бармен', desc: 'Налейте напиток' },
-            { id: 'rich_100', name: 'Первые 100 ₽', desc: 'Накопите 100 ₽' },
-            { id: 'rich_500', name: 'Бизнесмен', desc: 'Накопите 500 ₽' },
-            { id: 'first_upgrade', name: 'Прокачка', desc: 'Купите любое улучшение' },
-            { id: 'ch1_done', name: 'Первый вечер пройден', desc: 'Завершите Главу 1' },
-            { id: 'ch5_done', name: 'Легенда бистро', desc: 'Пройдите все 5 глав' }
-        ];
-
-        const ITEM_LABELS = {
-            '': 'ПУСТО',
-            dough: 'Тесто',
-            raw_pizza: 'Сырая пицца',
-            pizza: 'Горячая пицца',
-            burnt: 'Угольки (в мусор)',
-            raw_sushi: 'Рис и рыба',
-            sushi: 'Роллы',
-            drink: 'Напиток'
-        };
-
-        // ---------- СОСТОЯНИЕ ИГРЫ ----------
-        const state = {
-            cash: parseInt(localStorage.getItem('kr3d_cash')) || 0,
-            chapter: parseInt(localStorage.getItem('kr3d_chapter')) || 1,
-            completedChapters: parseInt(localStorage.getItem('kr3d_comp')) || 0,
-            totalServed: parseInt(localStorage.getItem('kr3d_served')) || 0,
-            upgrades: JSON.parse(localStorage.getItem('kr3d_upgrades') || '{"speed":1,"oven":1,"sushi":1,"tips":1}'),
-            achievements: JSON.parse(localStorage.getItem('kr3d_ach') || '{}'),
-            mode: 'campaign',
-            shiftActive: false,
-            paused: false,
-            timeRemaining: 180,
-            progress: 0,
-            targetProgress: 5,
-            heldType: '',
-            yaw: 0,
-            pitch: -0.05,
-            pos: new THREE.Vector3(0, 1.62, -2.5),
-            ovenState: 'empty', // empty, baking, ready, burnt
-            ovenTimer: 0,
-            activeTarget: null
-        };
-
-        function saveState() {
-            localStorage.setItem('kr3d_cash', state.cash);
-            localStorage.setItem('kr3d_chapter', state.chapter);
-            localStorage.setItem('kr3d_comp', state.completedCha
+        #toast.success { background: rgba(22, 152, 48, 0.95); border-color: rgba(70, 220, 100, 0.45); }
+        #toast.gold { background: linear-gradient(135deg, rgba(230, 140,
